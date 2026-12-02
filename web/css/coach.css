@@ -1,0 +1,27 @@
+/* OpenMeets — teléfono del coach (/meets/:id/coach). Solo tokens; controles de 48 px; sin scroll horizontal a 360 px. */
+.coach { display: grid; gap: var(--e-4); padding-block: max(var(--e-7), env(safe-area-inset-top)) var(--e-7); min-width: 0; }
+.coach-cab { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; }
+.coach-titulo { font-size: clamp(1.5rem, 6vw, 2.25rem); overflow-wrap: anywhere; }
+.coach-modo { margin: 0; color: var(--tinta-2); }
+.coach-lista { display: grid; gap: var(--e-4); }
+.coach-atleta { display: grid; gap: var(--e-3); padding: var(--e-4); border: 1px solid var(--linea); border-radius: var(--r-2); background: var(--superficie); min-width: 0; }
+.coach-atleta[data-pos="tarima"] { border: 2px solid var(--senal); }
+.coach-atleta[data-pos="siguiente"] { border: 2px solid var(--tinta); }
+.coach-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; min-width: 0; }
+.coach-nombre { font-size: 1.15rem; overflow-wrap: anywhere; }
+.coach-sub { margin: 0; color: var(--tinta-2); font-size: .9rem; }
+.coach-reloj { font-family: var(--f-datos); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.coach-reloj[data-fin="1"] { color: var(--mal); }
+.coach-pasos { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: var(--e-2); align-items: end; }
+.coach-pasos .boton { min-height: 56px; }
+.coach-pasos .entrada { min-height: 56px; font-size: 1.5rem; text-align: center; font-family: var(--f-datos); }
+.coach-aviso { margin: 0; min-height: 1.25rem; color: var(--aviso); font-size: .9rem; }
+.coach-aviso[data-tipo="ok"] { color: var(--ok); }
+.coach-aviso[data-tipo="mal"] { color: var(--mal); }
+.coach-entrada { display: grid; gap: var(--e-4); max-width: 28rem; }
+.coach-pendiente { display: flex; gap: var(--e-2); align-items: center; flex-wrap: wrap; }
+@media (prefers-reduced-motion: no-preference) { .coach-atleta { transition: border-color var(--t-rapido) var(--mv-suave); } }
+.coach-perfiles { display: grid; gap: var(--e-3); }
+.coach-perfil { border: 1px solid var(--linea); border-radius: var(--r-2); background: var(--superficie); padding: var(--e-3); min-width: 0; }
+.coach-perfil > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; overflow-wrap: anywhere; }
+.coach-perfil[open] > summary { margin-bottom: var(--e-3); }

@@ -1,0 +1,25 @@
+/* OpenMeets — panel de declaraciones en la mesa, códigos de coach, escáner y credenciales imprimibles. Solo tokens. */
+.decl { border: 1px solid var(--linea); border-radius: var(--r-2); background: var(--superficie); min-width: 0; }
+.decl-hay { border: 2px solid var(--senal); }
+.decl-resumen { min-height: 48px; display: flex; align-items: center; padding: var(--e-2) var(--e-4); cursor: pointer; font-weight: 600; }
+.decl-cuerpo { display: grid; gap: var(--e-3); padding: var(--e-3) var(--e-4) var(--e-4); }
+.decl-lista { display: grid; gap: var(--e-2); }
+.decl-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-2) var(--e-3); border: 1px solid var(--linea); border-radius: var(--r-1); }
+.decl-fila[data-estado="pendiente"] { border-color: var(--senal); background: var(--papel-2); }
+.decl-quien { display: grid; min-width: 0; }
+.decl-acciones { display: flex; gap: var(--e-2); }
+.cred-lista { display: grid; gap: var(--e-2); max-height: 50vh; overflow: auto; }
+.cred-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); flex-wrap: wrap; padding: var(--e-2) var(--e-3); border: 1px solid var(--linea); border-radius: var(--r-1); }
+.cred-codigo { font-family: var(--f-datos); letter-spacing: .12em; }
+.cred-video { width: 100%; max-height: 50vh; border-radius: var(--r-2); background: #000; }
+/* Hoja impresa: solo las credenciales, 8 por página A4. */
+.cred-impresion { display: none; }
+@media print {
+  body.cred-imprimiendo > *:not(.cred-impresion) { display: none !important; }
+  body.cred-imprimiendo .cred-impresion { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; padding: 8mm; background: #fff; color: #000; }
+  .cred-tarjeta { break-inside: avoid; display: grid; grid-template-columns: 1fr 34mm; gap: 3mm; align-items: center; border: 1px solid #000; border-radius: 3mm; padding: 4mm; height: 58mm; box-sizing: border-box; }
+  .cred-tarjeta h3 { margin: 0 0 1mm; font-size: 14pt; line-height: 1.1; }
+  .cred-tarjeta p { margin: 0; font-size: 9pt; }
+  .cred-tarjeta svg { width: 34mm; height: 34mm; }
+  .cred-tarjeta .cred-codigo { font-size: 11pt; font-weight: 700; }
+}
