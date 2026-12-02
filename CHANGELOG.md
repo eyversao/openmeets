@@ -2,6 +2,15 @@
 
 All notable changes to OpenMeets. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.3.2] - 2026-12-02
+
+### Screens
+- **Stage display, new layout.** When a lifter is called: name on top, lift and attempt, category; three empty judge rings in the middle; clock, weight and the loaded bar along the bottom. When the three judges have voted, the same screen turns into the decision: large lit lights and GOOD LIFT / NO LIFT in big letters, with the name, attempt and weight above.
+- **Loaders screen, redesigned.** Two halves with huge weights and the current loaded-bar drawing: the lifter on the platform on top and the next one below, with the "change" warning. On a meet with two platforms and no platform in the link, each half shows one platform.
+
+### Faster
+- The cloud version starts downloading Firebase together with the app instead of after it, and the fonts used on first paint are preloaded.
+
 ## [1.3.1] - 2026-12-02
 
 ### Table

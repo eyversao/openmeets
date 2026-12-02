@@ -21,7 +21,7 @@
 
 **Free and open source. Use it on the web, or install it at the venue and run the whole meet without internet.**
 
-[![Version 1.3.1](https://img.shields.io/badge/version-1.3.1-1F3A5F)](CHANGELOG.md)
+[![Version 1.3.2](https://img.shields.io/badge/version-1.3.2-1F3A5F)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 [![Try it online](https://img.shields.io/badge/try%20it-openmeets.web.app-1F3A5F)](https://openmeets.web.app)
 [![Windows installer](https://img.shields.io/badge/Windows-OpenMeets--Setup.exe-111111?logo=windows&logoColor=white)](https://github.com/eyversao/openmeets/releases/latest)

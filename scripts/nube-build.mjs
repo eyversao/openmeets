@@ -70,6 +70,9 @@ async function empaquetar(esbuild, destino, config) {
 
   const gs = ['<link rel="preconnect" href="https://www.gstatic.com" crossorigin>'];
   if (!config.emulador) gs.push('<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>');
+  // El SDK de Firestore se pide ya, en paralelo con la app: si no, espera a que baje y corra el JS de la app (≈1,5 s en un móvil).
+  const verFb = /const VERSION = '([\d.]+)'/.exec(readFileSync(join(web, 'js', 'nube', 'bd.js'), 'utf8'))[1];
+  gs.push(...['app', 'firestore'].map(m => `<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/${verFb}/firebase-${m}.js" crossorigin>`));
   let html = index;
   html = html.replace('href="/css/app.css"', `href="/a/${nombreCss}"`);
   html = html.replace('<script type="module" src="/js/app.js"></script>', `<script type="module" src="${url(destino, entrada.ruta)}"></script>`)

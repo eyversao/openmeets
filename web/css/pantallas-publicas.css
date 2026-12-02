@@ -178,3 +178,26 @@
   .cal-sale { grid-column: 2 / -1; justify-items: start; text-align: left; grid-auto-flow: column; justify-content: start; gap: var(--e-3); align-items: baseline; }
   .cal-foco { padding: var(--e-4); }
 }
+
+/* Cargadores: dos mitades (en tarima arriba, sigue abajo; o una por tarima). Kilos enormes a la izquierda y la barra cargada a la derecha. */
+.pp-carga { --u: min(1vw, 1.7778vh); height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column; }
+.pp-carga .pp-cuerpo { flex: 1 1 auto; min-height: 0; display: grid; grid-template-rows: 1fr 1fr; gap: 0; padding: 0; }
+.pp-mitad { min-height: 0; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.4fr); align-items: center; gap: calc(var(--u) * 3); padding: calc(var(--u) * 1.6) calc(var(--u) * 3); }
+.pp-mitad + .pp-mitad { border-top: 1px solid var(--linea); }
+.pp-mitad.vacia { grid-template-columns: 1fr; align-content: center; }
+.pp-mitad.cambia { box-shadow: inset calc(var(--u) * .6) 0 0 var(--aviso); }
+.pp-mitad-txt { min-width: 0; display: grid; gap: calc(var(--u) * .5); align-content: center; }
+.pp-mitad-et { font: 700 calc(var(--u) * 1.4) var(--f-ui); letter-spacing: .12em; text-transform: uppercase; color: var(--senal-texto); }
+.pp-mitad-kg { font: 800 calc(var(--u) * 12)/.9 var(--f-ui); letter-spacing: -.045em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pp-mitad-kg span { font-size: .3em; font-weight: 600; letter-spacing: 0; color: var(--tinta-2); }
+.pp-mitad-quien { margin: 0; font: 600 calc(var(--u) * 2) var(--f-ui); color: var(--tinta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-mitad-rack { margin: 0; display: inline-flex; align-items: center; gap: calc(var(--u) * .8); font: 600 calc(var(--u) * 1.6) var(--f-ui); color: var(--tinta-2); }
+.pp-mitad-espera { margin: 0; font: 400 calc(var(--u) * 3.6)/1.1 var(--f-titular); color: var(--tinta-2); }
+.pp-mitad .pp-cambia { font-size: calc(var(--u) * 1.8); padding: calc(var(--u) * .6) calc(var(--u) * 1.2); }
+.pp-mitad-barra { min-width: 0; display: flex; justify-content: center; }
+.pp-mitad-barra .carga-visual.grande { --bv-alto: min(calc(var(--u) * 15), 22vh); --fr-alto: calc(var(--u) * 2.6); --fr-txt: calc(var(--u) * 1.3); width: 100%; gap: calc(var(--u) * .6); }
+.pp-mitad-barra .carga-fila { justify-content: center; }
+@media (max-aspect-ratio: 1/1) {
+  .pp-carga { --u: min(2.3vw, 1.1vh); }
+  .pp-mitad { grid-template-columns: 1fr; gap: calc(var(--u) * 1); }
+}

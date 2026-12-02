@@ -3,7 +3,7 @@
 // /api/* nunca pasa por aquí (siempre red); tampoco el canal SSE ni ningún POST.
 // La lista y la versión las escribe scripts/sw-lista.mjs; no las edites a mano.
 /*LISTA*/
-const VERSION = 'c2f1ccbad8';
+const VERSION = '7f01fd7f10';
 const ARCHIVOS = [
   '/',
   '/css/app.css',

@@ -29,7 +29,7 @@ use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-const VERSION: &str = "1.3.1";
+const VERSION: &str = "1.3.2";
 const PUERTO: u16 = 5050;
 
 fn home() -> PathBuf {

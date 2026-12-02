@@ -65,28 +65,43 @@ function montar(ctx, { titulo, clase, datos, dibujar, plataformas = true, envivo
 
 /* ---------- Cargadores ---------- */
 
+/** Media pantalla de cargadores: kilos enormes a la izquierda y la barra cargada (con su franja de discos) a la derecha. */
+function mitadCarga(x, meet, etiqueta, extra = null) {
+  if (!x) return el('section.pp-mitad.vacia', {}, [el('small.pp-mitad-et', { text: etiqueta }), el('p.pp-mitad-espera', { text: t('Esperando al siguiente atleta') })]);
+  const rack = [x.rack ? `${t('Rack')} ${x.rack}` : '', x.lev === 'S' && x.combo && textoModo(x.combo, t)].filter(Boolean).join(' · ');
+  return el('section.pp-mitad', { class: extra ? 'cambia' : '' }, [
+    el('div.pp-mitad-txt', {}, [
+      el('small.pp-mitad-et', { text: etiqueta }),
+      el('b.pp-mitad-kg.num', {}, [kgTxt(x.kg), el('span', { text: ' kg' })]),
+      el('p.pp-mitad-quien', { text: [x.nombre, x.intento ? t('{n}.º intento', { n: x.intento }) : ''].filter(Boolean).join(' · ') }),
+      rack ? el('p.pp-mitad-rack', {}, [rack, x.lev === 'S' && x.combo && x.combo.modo !== 'normal' ? imagenCombo(x.combo.modo, { tam: 40 }) : null]) : null,
+      extra,
+    ]),
+    el('div.pp-mitad-barra', {}, cargaVisual(x.carga, { meet, grande: true })),
+  ]);
+}
+
 export function cargadores(ctx) {
   montar(ctx, {
     titulo: 'Cargadores', clase: 'pp-carga', envivo: 'cargadores',
-    datos: (T, meet) => {
+    datos: (T, meet, consulta) => {
+      const plats = T.plataformas();
+      // Dos tarimas a la vez y sin ?t= en el enlace: una mitad por tarima. Con ?t=: en tarima arriba y el siguiente abajo.
+      if (plats.length > 1 && !new URL(location.href).searchParams.get('t')) return { dos: plats.slice(0, 2).map(p => { const v = T.s.vivos[p] || meet.vivo?.[p] || null, vt = vistaTarima(meet, v); return { p, x: vt.hayAtleta ? { nombre: vt.nombre, lev: vt.lev, intento: vt.intento, kg: vt.kg, rack: vt.rack, combo: vt.combo, carga: vt.carga } : null }; }) };
       const v = T.vivo(), vt = vistaTarima(meet, v), c = P.cargadores(meet, v);
-      return { hay: vt.hayAtleta, nombre: vt.nombre, lev: vt.lev, intento: vt.intento, kg: vt.kg, rack: vt.rack, combo: vt.combo, carga: vt.carga, sig: c.siguiente && { ...c.siguiente, carga: cargaDiscos(c.siguiente.kg, meet, vt.lev, (meet.atletas || []).find(x => (c.siguiente.aid ? x.id === c.siguiente.aid : x.nombre === c.siguiente.nombre))) }, cambiaPeso: c.cambiaPeso, cambiaRack: c.cambiaRack, dePeso: c.actual?.kg, deCombo: c.actual?.combo, deRack: c.actual?.rack };
+      const sigA = c.siguiente && (meet.atletas || []).find(x => (c.siguiente.aid ? x.id === c.siguiente.aid : x.nombre === c.siguiente.nombre));
+      return {
+        actual: vt.hayAtleta ? { nombre: vt.nombre, lev: vt.lev, intento: vt.intento, kg: vt.kg, rack: vt.rack, combo: vt.combo, carga: vt.carga } : null,
+        sig: c.siguiente && { nombre: c.siguiente.nombre, lev: vt.lev, intento: c.siguiente.n != null ? Number(c.siguiente.n) + 1 : null, kg: c.siguiente.kg, rack: c.siguiente.rack, combo: c.siguiente.combo, carga: cargaDiscos(c.siguiente.kg, meet, vt.lev, sigA) },
+        cambiaPeso: c.cambiaPeso, cambiaRack: c.cambiaRack, dePeso: c.actual?.kg, deRack: c.actual?.rack,
+      };
     },
-    dibujar: (d, meet) => [
-      el('section.pp-bloque', {}, d.hay ? [
-        el('p.tv-meta', { text: [t(C.LEVANTES[d.lev] || ''), d.intento ? t('{n}.º intento', { n: d.intento }) : ''].filter(Boolean).join(' · ') }),
-        el('h2.tv-nombre', { text: d.nombre }),
-        el('div.pp-cifras', {}, [el('div.tv-kg', {}, [el('span.tv-kg-num', { text: kgTxt(d.kg) }), el('span.tv-kg-u', { text: `kg${lb(d.kg)}` })]), d.rack ? el('div.pp-rack', {}, [el('small', { text: t('Rack') }), el('b.num', { text: d.rack }), d.combo && d.combo.modo !== 'normal' ? imagenCombo(d.combo.modo, { tam: 48 }) : null, d.combo && textoModo(d.combo, t) ? el('small', { text: textoModo(d.combo, t) }) : null]) : null]),
-        cargaVisual(d.carga, { meet, grande: true }),
-      ] : [el('p.tv-espera', { text: t('Esperando al siguiente atleta') })]),
-      d.sig ? el('section.pp-bloque.pp-sigue', { class: d.cambiaPeso || d.cambiaRack ? 'cambia' : '' }, [
-        d.hay && (d.cambiaPeso || d.cambiaRack) ? el('div.pp-cambia', { role: 'alert' }, [el('b', { text: t('Cambia') }), el('span', { text: [d.cambiaPeso ? `${kgTxt(d.dePeso)} → ${kgU(d.sig.kg)}` : '', d.cambiaRack ? `${t('Rack')} ${d.deRack || '—'} → ${d.sig.rack || '—'}${textoModo(d.sig.combo, t) ? ` (${textoModo(d.sig.combo, t)})` : ''}` : ''].filter(Boolean).join(' · ') })]) : null,
-        el('p.tv-meta', { text: t('Sigue') }),
-        el('h3.pp-sig-nombre', { text: d.sig.nombre }),
-        el('p.pp-sig-cifras', {}, [el('b.num', { text: `${kgU(d.sig.kg)}` }), d.sig.rack ? el('span', { text: ` · ${t('Rack')} ${d.sig.rack}${textoModo(d.sig.combo, t) ? ` · ${textoModo(d.sig.combo, t)}` : ''}` }) : null]),
-        cargaVisual(d.sig.carga, { meet }),
-      ]) : null,
-    ],
+    dibujar: (d, meet) => (d.dos
+      ? d.dos.map(m => mitadCarga(m.x, meet, m.p))
+      : [
+        mitadCarga(d.actual, meet, t('En tarima')),
+        mitadCarga(d.sig, meet, t('Sigue'), d.actual && d.sig && (d.cambiaPeso || d.cambiaRack) ? el('div.pp-cambia', { role: 'alert' }, [el('b', { text: t('Cambia') }), el('span', { text: [d.cambiaPeso ? `${kgTxt(d.dePeso)} → ${kgU(d.sig.kg)}` : '', d.cambiaRack ? `${t('Rack')} ${d.deRack || '—'} → ${d.sig.rack || '—'}` : ''].filter(Boolean).join(' · ') })]) : null),
+      ]),
   });
 }
 

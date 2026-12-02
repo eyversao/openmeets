@@ -98,7 +98,7 @@ assert.equal(await leerConfigNube(async () => { throw new Error('sin red'); }), 
   const pedir = crearRutas({ db: bd, almacen: almacen(), ahora });
 
   // info y rutas que no existen en la nube
-  assert.deepEqual({ ...(await pedir('GET', '/api/info')), firebase: undefined }, { app: 'OpenMeets', version: '1.3.1', puerto: 0, ips: [], organizador: false, modo: 'cuentas', cuentas: true, usuario: null, firebase: undefined });
+  assert.deepEqual({ ...(await pedir('GET', '/api/info')), firebase: undefined }, { app: 'OpenMeets', version: '1.3.2', puerto: 0, ips: [], organizador: false, modo: 'cuentas', cuentas: true, usuario: null, firebase: undefined });
   for (const r of ['/api/records', '/api/atletas', '/api/nube/estado', '/api/rol', '/api/meets/abc-123/locutor']) await falla(pedir('GET', r), 404, new RegExp(MSG_NO.slice(0, 30)));
 
   // crear: hace falta cuenta

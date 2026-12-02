@@ -21,7 +21,7 @@
 
 **Gratis y de código abierto. Úsalo en la web, o instálalo en el gimnasio y lleva todo el meet sin internet.**
 
-[![Versión 1.3.1](https://img.shields.io/badge/versi%C3%B3n-1.3.0-1F3A5F)](../../CHANGELOG.md)
+[![Versión 1.3.2](https://img.shields.io/badge/versi%C3%B3n-1.3.0-1F3A5F)](../../CHANGELOG.md)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-111111)](../../LICENSE)
 [![Pruébalo en línea](https://img.shields.io/badge/pru%C3%A9balo-openmeets.web.app-1F3A5F)](https://openmeets.web.app)
 [![Instalador para Windows](https://img.shields.io/badge/Windows-OpenMeets--Setup.exe-111111?logo=windows&logoColor=white)](https://github.com/eyversao/openmeets/releases/latest)

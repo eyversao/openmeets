@@ -184,12 +184,13 @@ export default async function (ctx) {
   raiz.classList.add('evp', 'evp-tv', 'tp');
 
   /* Zonas: se repintan solo si cambia su contenido, para no repetir animaciones cada segundo. */
-  const zTitulo = el('div.tv-titulo'), zAtleta = el('section.tv-atleta', { 'aria-live': 'polite' }), zCarga = el('div.tp-carga');
-  const zCima = el('div.tp-cima', {}, [zAtleta, zCarga]);
-  const zReloj = nodoReloj('ev-reloj tv-reloj'), zLuces = el('div.tv-luces'), zRes = el('div.tv-res'), zMotivos = el('div.tv-motivos');
-  const zDecision = el('section.tv-decision', {}, [zReloj, zLuces, zRes, zMotivos]);
-  const zPuesto = el('div.tp-lado'), zNec = el('div.tp-lado');
-  const zCentro = el('div.tp-centro', {}, [zPuesto, zDecision, zNec]);
+  // Llamada: nombre arriba, tres anillos en el centro y reloj · kilos · barra abajo. Al votar los tres: luces grandes y VÁLIDO/NULO.
+  const zTitulo = el('div.tv-titulo'), zAtleta = el('section.tv-atleta', { 'aria-live': 'polite' }), zPuesto = el('div.tp-lado');
+  const zCima = el('div.tp-cima', {}, [zAtleta, zPuesto]);
+  const zLuces = el('div.tv-luces'), zRes = el('div.tv-res'), zMotivos = el('div.tv-motivos');
+  const zDecision = el('section.tv-decision', {}, [zLuces, zRes, zMotivos]);
+  const zReloj = nodoReloj('ev-reloj tv-reloj'), zKg = el('div.tp-kgcaja'), zCarga = el('div.tp-carga');
+  const zCentro = el('div.tp-abajo', {}, [zReloj, zKg, zCarga]);
   const zSigue = el('footer.tv-sigue');
   const aviso = el('div.tv-aviso', { role: 'status', 'aria-live': 'polite', hidden: true });
   const pildora = pildoraConexion('reconectando');
@@ -197,7 +198,7 @@ export default async function (ctx) {
   const bPantalla = boton({ texto: t('Pantalla completa'), icono: 'pantalla', variante: 'secundario', tam: 'chico' });
   const controles = el('div.tv-controles', {}, [pildora, bSonido, document.fullscreenEnabled ? bPantalla : null]);
   const zFinal = el('section.tv-final', { 'aria-live': 'polite', hidden: true });
-  raiz.replaceChildren(el('header.tv-cab', {}, [zTitulo, controles]), aviso, el('main.tv-cuerpo', {}, [zCima, zCentro, zFinal]), zSigue);
+  raiz.replaceChildren(el('header.tv-cab', {}, [zTitulo, controles]), aviso, el('main.tv-cuerpo', {}, [zCima, zDecision, zCentro, zFinal]), zSigue);
 
   const poner = (zona, firma, hacer) => { if (zona._f !== firma) { zona._f = firma; zona.replaceChildren(...[].concat(hacer()).filter(Boolean)); } };
 
@@ -254,19 +255,20 @@ export default async function (ctx) {
       ? [meet ? el('p.tv-espera', { text: t('Esperando al siguiente atleta') }) : el('p.tv-espera', { text: t('Cargando el meet…') })]
       : [
         bloqueRecord(vt),
-        el('p.tv-meta', {}, [vt.levNombre ? t(vt.levNombre) : null, vt.intento ? t('{n}.º intento', { n: vt.intento }) : null, vt.rack ? t('Rack {n}', { n: vt.rack }) : null, vt.combo && textoModo(vt.combo, t)].filter(Boolean).join(' · ')),
-        vt.combo && vt.combo.modo !== 'normal' ? imagenCombo(vt.combo.modo, { tam: 56, titulo: textoModo(vt.combo, t) }) : null,
         el('h2.tv-nombre', { class: vt.nombre.length > 22 ? 'largo' : '', text: vt.nombre }),
-        el('p.tv-club', { text: [vt.club, vt.pais, vt.categoria].filter(Boolean).join(' · ') }),
-        el('div.tp-kgfila', {}, [el('div.tv-kg', {}, [el('span.tv-kg-num', { text: kgTxt(vt.kg) }), el('span.tv-kg-u', { text: `kg${lb(vt.kg)}` })])]),
+        el('p.tp-lev', {}, [[vt.levNombre ? t(vt.levNombre) : null, vt.intento ? t('{n}.º intento', { n: vt.intento }) : null].filter(Boolean).join(' — '), el('span.tp-lev-kg', { text: ` • ${kgTxt(vt.kg)} kg` })]),
+        el('p.tv-club', { text: [vt.categoria, vt.club, vt.pais].filter(Boolean).join(' • ') }),
+        vt.rack || (vt.combo && vt.combo.modo !== 'normal') ? el('p.tp-rack', {}, [[vt.rack ? t('Rack {n}', { n: vt.rack }) : null, vt.combo && textoModo(vt.combo, t)].filter(Boolean).join(' · '), vt.combo && vt.combo.modo !== 'normal' ? imagenCombo(vt.combo.modo, { tam: 40, titulo: textoModo(vt.combo, t) }) : null]) : null,
       ]));
+    poner(zKg, JSON.stringify([vt.hayAtleta, vt.kg, unidades.libras]), () => (vt.hayAtleta ? el('div.tv-kg', {}, [el('span.tv-kg-num', { text: kgTxt(vt.kg) }), el('span.tv-kg-u', { text: `kg${lb(vt.kg)}` })]) : null));
     poner(zCarga, JSON.stringify([vt.hayAtleta, vt.carga, unidades.libras]), () => (vt.hayAtleta ? el('div.tp-barra', {}, [ // solo el dibujo de la barra, grande; la franja de discos va en la pantalla de cargadores
       barraVisual(vt.carga?.discos || [], { seguro: (vt.carga?.collar || 0) > 0, colores: coloresDe(meet) }),
       vt.carga?.sobra > 0 ? el('p.franja-aviso', { role: 'alert', text: t('No se puede cargar con los discos disponibles: sobran {kg} kg por cargar.', { kg: kgTxt(vt.carga.sobra) }) }) : null,
     ]) : null));
 
     const final = mo.tipo !== 'atleta';
-    zCima.hidden = final; zCentro.hidden = final; zFinal.hidden = !final;
+    zCima.hidden = final; zDecision.hidden = final; zCentro.hidden = final; zFinal.hidden = !final;
+    raiz.classList.toggle('tp-revela', vt.estado === 'decision' && !!vt.resultado);
     zFinal.dataset.tipo = mo.tipo;
     if (final) poner(zFinal, JSON.stringify(mo), () => vistaFinal(mo, meet));
 
