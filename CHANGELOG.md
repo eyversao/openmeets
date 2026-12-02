@@ -2,6 +2,17 @@
 
 All notable changes to OpenMeets. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.3.1] - 2026-12-02
+
+### Table
+- **Automatic lift order.** When a group finishes a lift, the table moves on by itself to the next group or lift (squat of every flight, then bench, then deadlift) and skips any lift nobody in the group does, so full power, bench-only and deadlift-only lifters fall into the right queue without picking the lift by hand. The attempts grid only lists the lifters who do the current lift.
+
+### Weights
+- Attempt weights take one decimal at most (62.5, not 62.25): there are no plates for hundredths. Checked at the table, weigh-in, lifters, panel, quick commands, coach declarations and online registration.
+
+### Phones
+- Short labels stay on one line: segmented options wrap to a new row instead of breaking words, judge status, table cells and section titles no longer split.
+
 ## [1.3.0] - 2026-12-02
 
 ### Faster to run

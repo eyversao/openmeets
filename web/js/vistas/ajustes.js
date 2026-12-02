@@ -71,7 +71,7 @@ export default async function (ctx) {
       el('div.fila', {}, [simbolo({ tam: 40, animar: 'vivo' }), el('div', {}, [el('b', { text: 'OpenMeets' }), el('p.pequeno.suave.datos', { text: i.version ? `${t('Versión')} ${i.version}` : t('Versión desconocida') })])]),
       el('p', { text: t('Organiza, dirige, juzga, muestra y sigue competencias de powerlifting en vivo. Código abierto, funciona en tu red local.') }),
       el('p.pequeno.suave', { text: t('Licencia MIT · © 2026 Eyver Gomez') }),
-      el('p', {}, [t('Creado por '), el('b', { text: 'Eyver Gomez (@eyversao)' })]),
+      el('p', {}, [t('Creado por '), el('b', { text: 'Eyver Gomez (@eyversao)', style: 'white-space: nowrap' })]),
       el('div.fila', {}, [enlaceExterno('https://instagram.com/eyversao', 'Instagram'), enlaceExterno('https://github.com/eyversao', 'GitHub')]));
   };
 

@@ -14,7 +14,7 @@ import { crearApi } from './api.mjs';
 import { EXTENSIONES } from './extensiones.mjs';
 import { lineasConsola, detectarColor, sinColor, aviso, tituloVentana } from './consola.mjs';
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.3.1';
 export const PUERTO = 5050;
 const AQUI = fileURLToPath(new URL('.', import.meta.url));
 

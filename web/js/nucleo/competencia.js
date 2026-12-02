@@ -127,6 +127,27 @@ export function cola(lista, lev) {
   return { ronda: null, orden: [], sinPeso: [] };
 }
 
+/** ¿Quedan intentos por hacer (o por declarar) en ese grupo y levantamiento? */
+export const hayPendiente = (lista, lev) => { const c = cola(lista, lev); return c.orden.length + c.sinPeso.length > 0; };
+/** ¿Alguien del grupo hace este levantamiento? (un grupo de solo banca no tiene sentadilla) */
+export const alguienHace = (lista, lev) => lista.some(a => !inactivo(a) && (a.levantes || ORDEN_LEV).includes(lev));
+
+/**
+ * Lo que toca juzgar cuando el grupo termina un levantamiento: el mismo levantamiento en los grupos siguientes
+ * de la sesión y después el siguiente levantamiento desde el primer grupo (S de A y B, luego B de A y B…).
+ * Salta lo que nadie hace, así que completos, solo banca y solo peso muerto se ordenan solos. null si no queda nada.
+ */
+export function siguienteTurno(atletas, { plataforma, sesion, grupo, lev }, grupos) {
+  const desde = ORDEN_LEV.indexOf(lev);
+  for (const l of ORDEN_LEV.slice(Math.max(0, desde))) {
+    for (const g of grupos) {
+      if (l === lev && grupos.indexOf(g) <= grupos.indexOf(grupo)) continue;
+      if (hayPendiente(delGrupo(atletas, { plataforma, sesion, grupo: g }), l)) return { grupo: g, lev: l };
+    }
+  }
+  return null;
+}
+
 /** Lo que permite el reglamento para el siguiente intento. */
 export function pesoMinimo(a, lev, n) {
   const previos = (a.intentos?.[lev] || []).slice(0, n).filter(i => i.kg > 0 && i.r !== null);
@@ -139,7 +160,12 @@ export function pesoMinimo(a, lev, n) {
  * Un peso se corrige libremente una vez; desde el segundo cambio solo puede subir.
  * Devuelve el motivo si no se permite y vacío si se puede.
  */
+/** Los intentos van con un decimal como mucho (62,5): no hay discos para centésimas. */
+export const unDecimal = v => v == null || Math.abs(v * 10 - Math.round(v * 10)) < 1e-6;
+export const AVISO_DECIMAL = 'Usa como mucho un decimal: no hay discos para centésimas.';
+
 export function bloqueoCambioPeso(i, nuevo, minimo = 0) {
+  if (nuevo > 0 && !unDecimal(nuevo)) return AVISO_DECIMAL;
   if (nuevo > 0 && nuevo < minimo) return `El reglamento pide al menos ${minimo} kg`;
   if (i.kg > 0 && (i.cambios || 0) >= 1 && nuevo < i.kg) return `Ya se cambió una vez: solo puede subir de ${i.kg} kg`;
   return '';

@@ -2188,5 +2188,9 @@
   "Termina hacia las": "Ends around",
   "Estimado con el ritmo real del meet: ~{s} s por intento. Puede variar.": "Estimated from the meet's real pace: ~{s} s per attempt. May vary.",
   "Plataformas": "Platforms",
-  "Flight {f} en": "Flight {f} in"
+  "Flight {f} en": "Flight {f} in",
+  "Usa como mucho un decimal: no hay discos para centésimas.": "Use one decimal at most: there are no plates for hundredths.",
+  "Sigue: Grupo {grupo} · {lev}": "Next: Group {grupo} · {lev}",
+  "No quedan intentos en esta sesión. Elige otra sesión arriba.": "No attempts left in this session. Pick another session above.",
+  "Al terminar un grupo, la mesa pasa sola al siguiente grupo o levantamiento y salta lo que nadie del grupo hace (solo banca, solo peso muerto).": "When a group finishes, the table moves on by itself to the next group or lift and skips any lift nobody in the group does (bench only, deadlift only)."
 }

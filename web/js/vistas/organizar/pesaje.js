@@ -7,7 +7,7 @@
 import { el, reemplazar, contiene, leerNumero, clonar, hora, numero } from '../../util.js';
 import { t } from '../../i18n.js';
 import { boton, campo, interruptor, segmentado, modal, toast, vacio, pildora, icono } from '../../ui.js';
-import { ORDEN_LEV, inactivo, textoClase, equipoModalidad } from '../../nucleo/competencia.js';
+import { ORDEN_LEV, inactivo, textoClase, equipoModalidad, unDecimal, AVISO_DECIMAL } from '../../nucleo/competencia.js';
 import { estaPesado, resumenPesaje, revisarCategoria, repartirGrupos } from '../../nucleo/inscripcion.js';
 import { ordenarAtletas } from './logica.js';
 import { lineaRack } from '../../nucleo/comborack.js';
@@ -145,7 +145,7 @@ export function montar(st) {
       if (!(p >= 20 && p <= 300)) { peso.ponerError(t('Escribe un peso entre 20 y 300 kg.')); peso.entrada.focus(); return; }
       let docNuevo; try { docNuevo = doc.valor(); } catch { return; }
       const nums = {};
-      for (const [k, c] of [...Object.entries(aper)]) { const v = c.valor().trim() === '' ? null : leerNumero(c.valor()); if (v !== null && !(v >= 0 && v <= 1000)) { c.ponerError(t('Escribe un número válido.')); c.entrada.focus(); return; } nums[k] = v; }
+      for (const [k, c] of [...Object.entries(aper)]) { const v = c.valor().trim() === '' ? null : leerNumero(c.valor()); if (v !== null && !(v >= 0 && v <= 1000)) { c.ponerError(t('Escribe un número válido.')); c.entrada.focus(); return; } if (!unDecimal(v)) { c.ponerError(t(AVISO_DECIMAL)); c.entrada.focus(); return; } nums[k] = v; }
       const r = revisarCategoria(fed(), a, p);
       Object.assign(a, { peso: p, clase: r.estado === 'cambia' && !mover ? a.clase : r.clase, pesaje: { hora: Date.now(), por: por.valor().trim(), equipo: equipo.valor(), licencia: licencia.valor() } });
       for (const l of ORDEN_LEV) {

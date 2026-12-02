@@ -58,12 +58,24 @@ export function montar(st) {
   const vivo = () => st.vivos[f.plataforma] || st.meet.vivo?.[f.plataforma] || {};
   const abierta = () => !A.necesitaAprobacion(st.meet);
 
+  let ultimo = null; // último contexto visto y si tenía intentos pendientes (para avanzar solo al terminar)
   function normalizar() {
     if (!st.plataformas().includes(f.plataforma)) f.plataforma = st.plataformas()[0];
     const ses = sesionesDe(st.atletas(), f.plataforma);
     if (!ses.includes(f.sesion)) f.sesion = ses[0] || '1';
     const gr = gruposDe(st.atletas(), f.plataforma, f.sesion);
     if (!gr.includes(f.grupo)) f.grupo = gr[0] || 'A';
+    // Avance solo: al terminar el grupo pasa al siguiente grupo o levantamiento; un levantamiento que nadie del grupo hace se salta.
+    // Si el contexto lo cambió alguien a mano (otra clave), se respeta aunque esté terminado, para poder revisar.
+    const clave = `${f.plataforma}|${f.sesion}|${f.grupo}|${f.lev}`, lista = delGrupo(), pend = C.hayPendiente(lista, f.lev);
+    if (!pend && (!C.alguienHace(lista, f.lev) || !ultimo || (ultimo.clave === clave && ultimo.pend))) {
+      const n = C.siguienteTurno(st.atletas(), f, gr);
+      if (n) {
+        Object.assign(f, n); votos = {}; turnoVotos = null;
+        if (montado) { if (st.tab === 'mesa') toast(t('Sigue: Grupo {grupo} · {lev}', { grupo: f.grupo, lev: t(C.LEVANTES[f.lev]) }), { tipo: 'info' }); queueMicrotask(() => { if (!montado) return; pintarControles(); publicar(); }); }
+      }
+    }
+    ultimo = { clave: `${f.plataforma}|${f.sesion}|${f.grupo}|${f.lev}`, pend: C.hayPendiente(delGrupo(), f.lev) };
   }
   /** ¿Esta mesa apunta a lo mismo que el vivo publicado? (si no, publicar solo por un eco cambiaría lo que ve el público) */
   const contextoDelVivo = () => { const v = vivo(); return !v.sesion || (String(v.sesion) === f.sesion && v.grupo === f.grupo && v.lev === f.lev); };
@@ -114,7 +126,7 @@ export function montar(st) {
     if (!p) return;
     const i = p.a.intentos[f.lev][p.n];
     if (i.r !== null && i.r !== undefined) return;
-    const antes = clonar(p.a);
+    const antes = clonar(p.a), ctxAntes = { ...f };
     // La tarima sigue mostrando a quien se juzgó mientras se ven las luces, aunque `actual` ya sea el siguiente.
     const juzgado = { aid: p.a.id, nombre: p.a.nombre, club: p.a.club, kg: p.kg, n: p.n, rack: p.a.rack?.[f.lev] ?? '', ...datosRec(i) };
     i.r = r;
@@ -127,7 +139,7 @@ export function montar(st) {
     publicar({ luces: luces || { izq: null, cen: null, der: null, resultado: r, tarjetas: { izq: [], cen: [], der: [] } }, lucesTs: ts, resultadoRec: i.rec ? r === 1 : null, sonido: { tipo: r === 1 ? 'valido' : 'nulo', ts }, siguienteHasta: ts + 60000, siguienteDe: p.a.nombre, juzgado });
     pintarEnVivo();
     toast(`${p.a.nombre} · ${coma(p.kg)} kg · ${r === 1 ? t('válido') : t('nulo')}`, { tipo: r === 1 ? 'ok' : 'info', deshacer: () => {
-      st.ponerAtleta(antes); votos = {}; canal.limpiarVotos(f.plataforma); reloj = R.parar(reloj);
+      st.ponerAtleta(antes); Object.assign(f, ctxAntes); ultimo = null; votos = {}; canal.limpiarVotos(f.plataforma); reloj = R.parar(reloj); pintarControles();
       publicar({ luces: null, lucesTs: null, resultadoRec: null, sonido: null, siguienteHasta: null, siguienteDe: null, juzgado: null });
       pintarEnVivo();
     } });
@@ -257,14 +269,14 @@ export function montar(st) {
   }
   /** Lo que se configura una vez por tarima vive en una hoja: en vivo solo se opera. */
   function abrirAjustes() {
-    hoja({ titulo: t('Ajustes de tarima'), contenido: el('div.apilar', {}, [el('p.suave.pequeno', { text: t('Qué se juzga ahora') }), controles, el('p.suave.pequeno', { text: t('Cómo se juzga') }), barra]), acciones: [{ texto: t('Listo'), variante: 'primario' }] });
+    hoja({ titulo: t('Ajustes de tarima'), contenido: el('div.apilar', {}, [el('p.suave.pequeno', { text: t('Qué se juzga ahora') }), controles, el('p.suave.pequeno', { text: t('Al terminar un grupo, la mesa pasa sola al siguiente grupo o levantamiento y salta lo que nadie del grupo hace (solo banca, solo peso muerto).') }), el('p.suave.pequeno', { text: t('Cómo se juzga') }), barra]), acciones: [{ texto: t('Listo'), variante: 'primario' }] });
   }
 
   /* ---------- peso ---------- */
   function cambiarKg(a, l, n, v, { avisar = true } = {}) {
     const i = a.intentos[l][n];
     const bloqueo = C.bloqueoCambioPeso(i, v, C.pesoMinimo(a, l, n));
-    if (bloqueo) { toast(bloqueo, { tipo: 'error' }); return false; }
+    if (bloqueo) { toast(t(bloqueo), { tipo: 'error' }); return false; }
     const antes = { kg: i.kg, cambios: i.cambios };
     C.cambiarPeso(i, v);
     st.ponerAtleta(a); publicar();
@@ -374,7 +386,7 @@ export function montar(st) {
       ]),
       lista.length ? el('section.panel', {}, [el('h2.org-sec-titulo', { text: `${t('Intentos del grupo')} · ${t(C.LEVANTES[f.lev])}` }), el('div.tabla-caja', {}, el('table.tabla.org-tabla', {}, [
         el('thead', {}, el('tr', {}, [t('Atleta'), '1.º', '2.º', '3.º', ...(cuatro ? ['4.º'] : []), t('Total')].map(h => el('th', { text: h })))),
-        el('tbody', {}, [...lista].sort((a, b) => (Number(a.lote) || 0) - (Number(b.lote) || 0)).map(a => el('tr', { class: p?.a.id === a.id ? 'org-sale' : '' }, [el('td', {}, el('strong', { text: a.nombre })), ...[0, 1, 2, ...(cuatro ? [3] : [])].map(n => celdaIntento(a, f.lev, n)), el('td.datos', { text: coma(C.total(a)) })]))),
+        el('tbody', {}, lista.filter(a => (a.levantes || C.ORDEN_LEV).includes(f.lev)).sort((a, b) => (Number(a.lote) || 0) - (Number(b.lote) || 0)).map(a => el('tr', { class: p?.a.id === a.id ? 'org-sale' : '' }, [el('td', {}, el('strong', { text: a.nombre })), ...[0, 1, 2, ...(cuatro ? [3] : [])].map(n => celdaIntento(a, f.lev, n)), el('td.datos', { text: coma(C.total(a)) })]))),
       ]))]) : null,
     ]);
     if (pre) { const q = host.querySelector(`.org-mini[data-aid="${CSS.escape(pre.aid)}"][data-n="${pre.n}"]`); if (q) { if (pre.sucio) { q.value = pre.v; q.dataset.sucio = '1'; } q.focus(); } }
@@ -395,7 +407,7 @@ export function montar(st) {
       return vacio({ icono: 'alerta', titulo: t('Falta declarar el {n}.º intento', { n: n + 1 }), texto: c.sinPeso.map(a => a.nombre).join(', '),
         accion: { texto: t('Escribir en «Intentos del grupo»'), onclick: () => { const q = host.querySelector(`.org-mini[data-aid="${CSS.escape(c.sinPeso[0].id)}"][data-n="${n}"]`) || host.querySelector('.org-mini'); q?.scrollIntoView?.({ block: 'center' }); q?.focus(); } } });
     }
-    return vacio({ icono: 'trofeo', titulo: t('Levantamiento terminado'), texto: t('Elige el siguiente levantamiento o grupo arriba.') });
+    return vacio({ icono: 'trofeo', titulo: t('Levantamiento terminado'), texto: C.siguienteTurno(st.atletas(), f, gruposDe(st.atletas(), f.plataforma, f.sesion)) ? t('Elige el siguiente levantamiento o grupo arriba.') : t('No quedan intentos en esta sesión. Elige otra sesión arriba.') });
   }
 
   /* ---------- atajos y ciclo de vida ---------- */

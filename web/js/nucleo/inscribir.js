@@ -61,7 +61,7 @@ export function validarInscripcion(m, b, { txt = _txt, num = _num, objeto = _obj
   if (!contactoValido(contacto)) mal(400, 'Escribe un correo o un teléfono para contactarte.');
   if (b.acepto !== true) mal(400, 'Debes aceptar el reglamento para inscribirte.');
   const aperturas = {};
-  for (const l of ['S', 'B', 'D']) { const v = b.aperturas?.[l]; if (v === '' || v == null) continue; const n = num(v, 1, 600, null); if (n === null) mal(400, 'Las marcas o aperturas deben ser números entre 1 y 600 kg.'); aperturas[l] = n; }
+  for (const l of ['S', 'B', 'D']) { const v = b.aperturas?.[l]; if (v === '' || v == null) continue; const n = num(v, 1, 600, null); if (n === null) mal(400, 'Las marcas o aperturas deben ser números entre 1 y 600 kg.'); if (Math.abs(n * 10 - Math.round(n * 10)) > 1e-6) mal(400, 'Usa como mucho un decimal: no hay discos para centésimas.'); aperturas[l] = n; }
   // Modalidad: lista o texto («BD»); lo completo no se guarda
   const quiere = Array.isArray(b.levantes) ? b.levantes : String(b.levantes ?? '').split('');
   const levantes = ['S', 'B', 'D'].filter(l => quiere.includes(l));

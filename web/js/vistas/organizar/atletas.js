@@ -5,7 +5,7 @@
 import { el, reemplazar, clonar, contiene, leerNumero, numero } from '../../util.js';
 import { t } from '../../i18n.js';
 import { boton, campo, select, segmentado, modal, toast, vacio, pildora, anillo, icono, menuContextual } from '../../ui.js';
-import { nuevoAtleta, claseDe, ORDEN_LEV, inactivo, MODALIDADES, NOMBRE_MODALIDAD, eventosDe, levantesDe, sufijoCategoria } from '../../nucleo/competencia.js';
+import { nuevoAtleta, claseDe, ORDEN_LEV, inactivo, MODALIDADES, NOMBRE_MODALIDAD, eventosDe, levantesDe, sufijoCategoria, unDecimal, AVISO_DECIMAL } from '../../nucleo/competencia.js';
 import { clasesDe, divisionesDe, equiposDe, equipoCat, equipoTxt } from '../../nucleo/federaciones.js';
 import { analizarCSV, prepararImportacion, plantillaCSV, ordenarAtletas, siguienteLote, sesionesDe, gruposDe } from './logica.js';
 import { descargar, leerArchivo, avisoError } from './comun.js';
@@ -36,9 +36,9 @@ export function montar(st) {
     if (claseAuto && a.peso !== antes) a.clase = a.peso > 0 ? claseDe(a.sexo, a.peso, a.division, fed()) : '';
     st.ponerAtleta(a);
   }
-  const mini = (a, etiqueta, valor, alCambiar, ancho = 'org-mini') => {
+  const mini = (a, etiqueta, valor, alCambiar, ancho = 'org-mini', intento = false) => {
     const i = el('input.entrada.' + ancho, { type: 'text', inputmode: 'decimal', value: valor ?? '', 'aria-label': `${etiqueta}: ${a.nombre}`, autocomplete: 'off',
-      onchange: () => { const v = i.value.trim() === '' ? null : leerNumero(i.value); if (v !== null && !(v >= 0 && v <= 1000)) { i.value = valor ?? ''; toast(t('Escribe un número válido.'), { tipo: 'error' }); return; } alCambiar(v); } });
+      onchange: () => { const v = i.value.trim() === '' ? null : leerNumero(i.value); if (v !== null && !(v >= 0 && v <= 1000)) { i.value = valor ?? ''; toast(t('Escribe un número válido.'), { tipo: 'error' }); return; } if (intento && !unDecimal(v)) { i.value = valor ?? ''; toast(t(AVISO_DECIMAL), { tipo: 'error' }); return; } alCambiar(v); } });
     return i;
   };
 
@@ -51,7 +51,7 @@ export function montar(st) {
         el('label.org-num', {}, [el('span.etiqueta', { text: t('Peso') }), mini(a, t('Peso corporal'), a.peso, v => cambiar(a, x => { x.peso = v; }))]),
         el('label.org-num', {}, [el('span.etiqueta', { text: t('Rack S') }), mini(a, t('Rack de sentadilla'), a.rack?.S, v => cambiar(a, x => { x.rack = { ...x.rack, S: v }; }))]),
         el('label.org-num', {}, [el('span.etiqueta', { text: t('Rack B') }), mini(a, t('Rack de banca'), a.rack?.B, v => cambiar(a, x => { x.rack = { ...x.rack, B: v }; }))]),
-        ...ORDEN_LEV.filter(l => (a.levantes || ORDEN_LEV).includes(l)).map(l => el('label.org-num', {}, [el('span.etiqueta', { text: `${l}1` }), mini(a, t('Apertura de {lev}', { lev: LEV[l].toLowerCase() }), a.intentos?.[l]?.[0]?.kg, v => cambiar(a, x => { (x.intentos[l] ||= [{}, {}, {}])[0].kg = v; }))])),
+        ...ORDEN_LEV.filter(l => (a.levantes || ORDEN_LEV).includes(l)).map(l => el('label.org-num', {}, [el('span.etiqueta', { text: `${l}1` }), mini(a, t('Apertura de {lev}', { lev: LEV[l].toLowerCase() }), a.intentos?.[l]?.[0]?.kg, v => cambiar(a, x => { (x.intentos[l] ||= [{}, {}, {}])[0].kg = v; }), 'org-mini', true)])),
       ]),
       anillo(a, { tam: 40 }),
       boton({ icono: 'editar', variante: 'fantasma', etiqueta: t('Editar a {nombre}', { nombre: a.nombre }), onclick: () => editar(a) }),
@@ -119,6 +119,8 @@ export function montar(st) {
         const num = c => { const v = leerNumero(c.valor()); return v === null || v < 0 ? null : v; };
         Object.assign(a, { nombre: nombre.valor().trim(), sexo, equipamiento: eq.valor(), levantes: levantesDe(mod.valor()), club: club.valor().trim(), foto: foto.valor().trim(), nacimiento: nac.valor() || null, division: div.valor(), peso: p, clase: claseSel.valor(), plataforma: plat.valor(), sesion: sesion.valor().trim() || '1', grupo: grupo.valor().trim() || 'A', lote: num(lote), rack: { S: num(rS), B: num(rB) } });
         if (catalogo.length || a.divisionesExtra) a.divisionesExtra = [...extra];
+        const malAp = ap.find(c => !unDecimal(num(c)));
+        if (malAp) { malAp.ponerError(t(AVISO_DECIMAL)); malAp.entrada.focus(); return false; }
         ORDEN_LEV.forEach((l, i) => { (a.intentos[l] ||= [{}, {}, {}])[0].kg = num(ap[i]); });
         st.ponerAtleta(a);
         if (documentoCambio(docActual, docNuevo)) st.ponerDocumento(a.id, docNuevo).catch(avisoError);

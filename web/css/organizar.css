@@ -179,7 +179,7 @@
 .org-tabla-caja, .org-mesa .tabla-caja { max-width: 100%; }
 
 /* Flights (programa del día) */
-.fl { display: grid; gap: var(--e-4); }
+.fl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4); }
 .fl-barra, .fl-cab { display: flex; flex-wrap: wrap; gap: var(--e-3); align-items: end; justify-content: space-between; }
 .fl-sesion { display: grid; gap: var(--e-3); }
 .fl-flight { display: grid; gap: var(--e-1); }
@@ -270,3 +270,10 @@
 .rk-opcion.activo { border-color: var(--senal); box-shadow: 0 0 0 1px var(--senal); font-weight: 700; }
 .rk-opcion:focus-visible { outline: 3px solid var(--senal); outline-offset: 2px; }
 .rk-texto[hidden] { display: none; }
+
+/* Móvil: los textos cortos no se parten (estado de cada juez, títulos de sección, celdas de tablas, que ya se desplazan de lado) */
+.org-juez > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 720px) {
+  .tabla-caja :where(th, td) { white-space: nowrap; }
+  .org-sec-titulo { font-size: 1rem; }
+}

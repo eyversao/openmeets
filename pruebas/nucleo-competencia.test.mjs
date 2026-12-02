@@ -90,3 +90,25 @@ assert.equal(C.etiquetaRecord(true), 'RÉCORD'); assert.equal(C.etiquetaRecord(f
 assert.equal(C.etiquetaRecord('otro', ' Récord Panamericano '), 'RÉCORD PANAMERICANO'); assert.equal(C.etiquetaRecord('otro', ''), 'RÉCORD');
 assert.equal(C.etiquetaRecord('otro', 'x'.repeat(60)).length, C.MAX_REC_TEXTO);
 assert.equal(C.recValido(true), true); assert.equal(C.recValido('ibero'), 'ibero'); assert.equal(C.recValido('galáctico'), false); assert.equal(C.recValido(undefined), false);
+
+// Un decimal como mucho en los intentos: 62,5 sí, 62,25 no (no hay discos para centésimas).
+assert.ok(C.unDecimal(62.5) && C.unDecimal(100) && C.unDecimal(null) && C.unDecimal(0.1 + 0.2));
+assert.ok(!C.unDecimal(62.25) && !C.unDecimal(100.62));
+assert.equal(C.bloqueoCambioPeso({ kg: null }, 62.25), C.AVISO_DECIMAL);
+assert.equal(C.bloqueoCambioPeso({ kg: null }, 62.5), '');
+
+// La mesa avanza sola: S de A y B, luego B de A y B…; salta lo que nadie del grupo hace (solo banca, solo peso muerto).
+{
+  const g = (nombre, grupo, levantes, kg = 100) => C.nuevoAtleta({ nombre, plataforma: 'T1', sesion: '1', grupo, levantes, intentos: Object.fromEntries(['S', 'B', 'D'].map(l => [l, [0, 1, 2].map(() => intento(kg, null))])) });
+  const lista = [g('Full A', 'A', ['S', 'B', 'D']), g('Banca A', 'A', ['B']), g('Banca B', 'B', ['B']), g('Muerto B', 'B', ['D'])];
+  const ctx = (grupo, lev) => ({ plataforma: 'T1', sesion: '1', grupo, lev });
+  assert.equal(C.alguienHace(C.delGrupo(lista, ctx('B')), 'S'), false, 'en B nadie hace sentadilla');
+  assert.deepEqual(C.siguienteTurno(lista, ctx('A', 'S'), ['A', 'B']), { grupo: 'A', lev: 'B' }, 'B no tiene sentadilla: pasa a banca de A');
+  assert.deepEqual(C.siguienteTurno(lista, ctx('A', 'B'), ['A', 'B']), { grupo: 'B', lev: 'B' });
+  assert.deepEqual(C.siguienteTurno(lista, ctx('B', 'B'), ['A', 'B']), { grupo: 'A', lev: 'D' });
+  lista[0].intentos.D.forEach(i => { i.r = 1; });
+  assert.deepEqual(C.siguienteTurno(lista, ctx('B', 'B'), ['A', 'B']), { grupo: 'B', lev: 'D' }, 'el completo ya hizo peso muerto: sigue el de solo peso muerto');
+  lista[3].intentos.D.forEach(i => { i.r = -1; });
+  assert.equal(C.siguienteTurno(lista, ctx('B', 'D'), ['A', 'B']), null, 'sesión terminada');
+  assert.equal(C.hayPendiente(C.delGrupo(lista, ctx('A')), 'S'), true);
+}

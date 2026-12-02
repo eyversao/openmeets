@@ -44,7 +44,7 @@ export function origenAjeno(req) {
   try { return new URL(o).host !== req.headers.host; } catch { return true; }
 }
 
-export function crearApi({ almacen, acceso, tiempo, version = '1.3.0', puerto = () => 0, ips = () => [], extensiones = [], datos = '' }) {
+export function crearApi({ almacen, acceso, tiempo, version = '1.3.1', puerto = () => 0, ips = () => [], extensiones = [], datos = '' }) {
   const aplausos = crearLimitador({ max: 1, ventana: 10000 });
 
   const meetVisible = (id, org) => {
