@@ -23,6 +23,7 @@ import { sesionesDe, gruposDe, progresoGrupo, textoFaltan, cargaDiscos } from '.
 import { pedirValor, pulsacionLarga } from './comun.js';
 import { avisoRecord } from './records-aviso.js';
 import { leerTiempo, contextoASeguir, selloContexto } from './logica.js';
+import { registro } from '../../nucleo/comandos.js';
 
 const VIAS = { local: 'Red local', red: 'Red', bluetooth: 'Bluetooth', usb: 'USB', teclado: 'Teclado', mando: 'Mando', simulador: 'Simulador' };
 const BOTON_TXT = { blanca: 'Válido', roja: 'Nulo', azul: 'Azul', amarilla: 'Amarilla' };
@@ -398,15 +399,31 @@ export function montar(st) {
   }
 
   /* ---------- atajos y ciclo de vida ---------- */
-  const atajos = e => {
-    if (st.tab !== 'mesa' || !montado || document.querySelector('.modal-fondo')) return;
-    if (e.target?.matches?.('input, textarea, select') || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    const k = e.key.toLowerCase();
-    if (k === 'g') marcar(1); else if (k === 'b') marcar(-1);
-    else if (k === 's') iniciarReloj(); else if (k === 'r') pararReloj(); else if (k === 'p') pausarReloj();
-    else if (e.key === ' ' && !e.target?.matches?.('button, a')) { e.preventDefault(); alternarReloj(); }
-  };
-  window.addEventListener('keydown', atajos);
+  // Atajos: viven en el registro (nucleo/comandos.js), así salen en la hoja «?» y en la paleta; el despachador global ya ignora campos de texto y diálogos.
+  const activoMesa = () => st.tab === 'mesa' && montado;
+  const atajo = (id, titulo, tecla, fn, palabras = []) => ({ id: `mesa:${id}`, grupo: 'acciones', vista: t('Mesa'), titulo, atajo: tecla, palabras, activo: activoMesa, ejecutar: () => { fn(); } });
+  const quitarAtajos = registro.registrar([
+    atajo('iniciar', t('Iniciar el reloj (barra cargada)'), 's', iniciarReloj, ['start', 'barra cargada', 'reloj']),
+    atajo('alternar', t('Iniciar o pausar el reloj'), 'espacio', alternarReloj, ['pause', 'reloj']),
+    atajo('pausar', t('Pausar el reloj'), 'p', pausarReloj, ['pause']),
+    atajo('parar', t('Parar el reloj'), 'r', pararReloj, ['stop', 'reset']),
+    atajo('valido', t('Marcar válido el intento en tarima'), 'g', () => marcar(1), ['good lift', 'blanca', 'valid']),
+    atajo('nulo', t('Marcar nulo el intento en tarima'), 'b', () => marcar(-1), ['no lift', 'roja', 'null']),
+  ]);
+  // Lo que usan las órdenes rápidas (organizar/ordenes.js): cada cambio devuelve cómo deshacerlo.
+  const conReloj = fn => (...x) => { const antes = reloj; fn(...x); return () => setReloj(antes); };
+  Object.assign(st.mesa, {
+    marcar: r => marcar(r), cambiarKg,
+    contexto: () => ({ ...f }),
+    ponerContexto(patch) {
+      const antes = { ...f };
+      Object.assign(f, patch); votos = {}; turnoVotos = null; normalizar();
+      if (patch.plataforma) reloj = relojInicial();
+      pintarControles(); pintarEnVivo(); publicar({ luces: null, lucesTs: null, resultadoRec: null });
+      return () => st.mesa?.ponerContexto(antes);
+    },
+    reloj: { fijar: conReloj(s => { setReloj(R.fijar(reloj, s)); pintarChips(); }), iniciar: conReloj(iniciarReloj), pausar: conReloj(pausarReloj), parar: conReloj(pararReloj) },
+  });
   raiz.addEventListener('pointerdown', () => S.desbloquear(), { once: true });
 
   /** Otra mesa de esta plataforma cambió de grupo o levantamiento: se sigue sin republicar; si se está escribiendo, al soltar el foco. */
@@ -439,6 +456,6 @@ export function montar(st) {
   return {
     nodo: raiz,
     alActivar: () => { pintarControles(); pintarEnVivo(); },
-    salir: () => { montado = false; clearInterval(tictac); clearInterval(latido); window.removeEventListener('keydown', atajos); quitar.forEach(q => q()); st.alVoto = null; st.mesa = null; st.presOyentes.delete(alPres); },
+    salir: () => { montado = false; clearInterval(tictac); clearInterval(latido); quitarAtajos(); quitar.forEach(q => q()); st.alVoto = null; st.mesa = null; st.presOyentes.delete(alPres); },
   };
 }

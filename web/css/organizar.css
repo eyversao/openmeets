@@ -14,7 +14,7 @@
 
 /* ---------- Lista de meets ---------- */
 .org-meet { gap: var(--e-3); }
-.org-meet-enlace { text-decoration: none; }
+.org-meet-enlace { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .org-meet-enlace:hover { text-decoration: underline; }
 .org-meet-datos { font-size: .875rem; color: var(--tinta-3); }
 .org-meet-acciones { display: flex; align-items: center; gap: var(--e-2); flex-wrap: wrap; margin-top: var(--e-1); }
@@ -23,12 +23,12 @@
 .org-pin { font-family: var(--f-datos); font-size: 1.75rem; letter-spacing: .4em; text-align: center; min-height: 56px; }
 
 /* ---------- Marco del meet ---------- */
-.org-nav { position: sticky; top: 0; z-index: 5; background: var(--papel); margin-inline: calc(var(--e-4) * -1); padding-inline: var(--e-4); }
+.org-nav { position: sticky; top: var(--barra-alto); z-index: 5; background: var(--papel); margin-inline: calc(var(--e-4) * -1); padding-inline: var(--e-4); }
 .org-pane { padding-block: var(--e-4) var(--e-6); min-width: 0; }
 .org-seccion { display: grid; gap: var(--e-4); }
 .org-sec-titulo { font-size: 1.125rem; }
 .org-sub { font-size: 1rem; font-weight: 600; }
-.org-barra-guardar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; align-items: center; gap: var(--e-3); padding: var(--e-3) 0; background: var(--papel); border-top: 1px solid var(--linea); z-index: 4; }
+.org-barra-guardar { position: sticky; bottom: var(--nav-bajo, 0px); display: flex; justify-content: flex-end; align-items: center; gap: var(--e-3); padding: var(--e-3) 0; background: var(--papel); border-top: 1px solid var(--linea); z-index: 4; }
 .org-estado-guardado { margin-right: auto; }
 .org-fila-simple { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); min-height: 44px; flex-wrap: wrap; }
 .org-punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--tinta-3); margin-right: 6px; }
@@ -199,6 +199,37 @@
 .org-nav .segmento { flex: 1 1 0; min-width: 0; padding-inline: var(--e-2); }
 .org-nav .segmento.activo { background: var(--senal); color: var(--senal-tinta); }
 .org-subnav:empty { display: none; }
+
+/* ---------- Adaptación móvil · tableta · PC ---------- */
+.org-nav .pestana:focus-visible, .org-nav .segmento:focus-visible { outline-offset: -3px; }
+.org-nav .pestanas-lista { padding-inline: 1px; scroll-padding-inline: var(--e-6); scroll-snap-type: x proximity; }
+.org-nav .pestana { scroll-snap-align: center; }
+@media (min-width: 760px) { .org-mesa-rejilla { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+/* Mesa: atleta, peso, Válido/Nulo y reloj primero; el resto (ajuste fino, barra, podio) debajo */
+.org-actual > :is(.etiqueta, .org-nombre, .org-kg) { order: -3; }
+.org-actual > .org-decidir { order: -2; }
+.org-actual > .org-reloj-caja { order: -1; }
+.vista[data-vista^="organizar"] { padding-top: var(--e-3); }
+@media (max-width: 720px) {
+  .vista[data-vista^="organizar"] { padding-top: var(--e-2); }
+  .org-nav .segmento { padding-inline: var(--e-1); font-size: .8125rem; overflow-wrap: normal; word-break: normal; }
+  .org-cab { padding-block: 0 var(--e-2); }
+  /* Solo las pestañas del grupo quedan pegadas bajo la barra; las fases se ven al subir */
+  .org-nav { display: contents; }
+  .org-nav .org-subnav { position: sticky; top: var(--barra-alto); z-index: 5; background: var(--papel); margin-inline: calc(var(--e-4) * -1); padding-inline: var(--e-4); }
+  /* Mesa: sin la cabecera de acciones, para que el atleta actual quede en la primera pantalla */
+  .vista:has(#pane-mesa:not([hidden])) :is(.org-atras, .org-cab-acciones) { display: none; }
+  .vista:has(#pane-mesa:not([hidden])) .org-titular { font-size: 1.375rem; }
+  .org-decidir > .boton { min-height: 64px; }
+  .org-mesa-cab { display: none; } /* conexión: ya está en la barra de arriba; los atajos de teclado no sirven al tacto; los ajustes, en «Cambiar» */
+  .org-actual { padding: var(--e-4); gap: var(--e-2); }
+  .org-mesa-contexto { flex-wrap: nowrap; padding-block: var(--e-1); }
+  .org-mesa-ctx-texto { flex: 1 1 0; font-size: .9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .org-mesa-rejilla, .org-mesa { gap: var(--e-3); }
+  .org-barra-guardar { margin-inline: calc(var(--e-4) * -1); padding-inline: var(--e-4); }
+  .org-atleta-nums, .org-controles { gap: var(--e-2); }
+}
+@media (pointer: coarse) { .org-mesa-cab > span.suave { display: none; } }
 
 /* ---------- Puestos ---------- */
 .org-puestos-rejilla { display: grid; gap: var(--e-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }

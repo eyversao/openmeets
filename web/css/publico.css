@@ -21,7 +21,7 @@
 .pub-cab { padding-bottom: var(--e-3); }
 .pub-titulo { overflow-wrap: anywhere; }
 .pub-cab .fila { gap: var(--e-2); }
-.pub-pestanas, .pub-cab + .pestanas { position: sticky; top: 0; z-index: 5; background: var(--papel); }
+.pub-pestanas, .pub-cab + .pestanas { position: sticky; top: var(--barra-alto); z-index: 5; background: var(--papel); }
 
 /* ---------- Panel «En vivo» de una plataforma ---------- */
 .pub-tarima { display: grid; gap: var(--e-4); align-content: start; padding: var(--e-5); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-3); min-width: 0; }

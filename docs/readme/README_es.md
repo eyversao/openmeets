@@ -21,7 +21,7 @@
 
 **Gratis y de código abierto. Úsalo en la web, o instálalo en el gimnasio y lleva todo el meet sin internet.**
 
-[![Versión 1.2.0](https://img.shields.io/badge/versi%C3%B3n-1.2.0-1F3A5F)](../../CHANGELOG.md)
+[![Versión 1.3.0](https://img.shields.io/badge/versi%C3%B3n-1.3.0-1F3A5F)](../../CHANGELOG.md)
 [![Licencia: MIT](https://img.shields.io/badge/licencia-MIT-111111)](../../LICENSE)
 [![Pruébalo en línea](https://img.shields.io/badge/pru%C3%A9balo-openmeets.web.app-1F3A5F)](https://openmeets.web.app)
 [![Instalador para Windows](https://img.shields.io/badge/Windows-OpenMeets--Setup.exe-111111?logo=windows&logoColor=white)](https://github.com/eyversao/openmeets/releases/latest)
@@ -113,6 +113,15 @@ flowchart LR
 El servidor es un único ejecutable en Rust con la web dentro, así que un portátil normal atiende todos los teléfonos del gimnasio. Los meets se guardan como archivos JSON en ese equipo y la app abre sin conexión.
 
 ## Funciones
+
+### Novedades de la 1.3.0: más rápido de usar
+
+- **Paleta de comandos** (Ctrl/⌘+K o `/`): busca atletas, meets y secciones, y haz cambios rápidos con palabras, con vista previa y deshacer, por ejemplo `rack andrés 13`, `intento 2 juan 220` o `grupo B`.
+- **Atajos de teclado** en toda la app: `g` + una letra para cambiar de sección y `?` para ver los atajos de cada pantalla.
+- **Panel**: todo el meet de un vistazo para el organizador, con cada tarima en vivo y una tabla de atletas e intentos editable como una hoja de cálculo.
+- **Calentamiento** al estilo de LiftingCast en vivo, con el orden de salida, la cola de flights con cuenta atrás y tarjetas para seguir atletas.
+- **Móvil y PC**: barra de navegación inferior en el teléfono, botones de 44 px y diseños más anchos en pantallas grandes.
+
 
 ### Antes del meet: organización por fases y puestos
 

@@ -11,6 +11,7 @@ import { analizarCSV, prepararImportacion, plantillaCSV, ordenarAtletas, siguien
 import { descargar, leerArchivo, avisoError } from './comun.js';
 import { bloquePerfil } from '../_perfil-atleta.js';
 import { camposDocumento, documentoCambio } from './documento.js';
+import { registro } from '../../nucleo/comandos.js';
 import { analizarAtletasLiftingCast, atletasACSV, PLANTILLA_ATLETAS } from '../../nucleo/liftingcast-csv.js';
 
 const LEV = { S: 'Sentadilla', B: 'Banca', D: 'Peso muerto' };
@@ -235,5 +236,8 @@ export function montar(st) {
   pintar();
   let tocando = 0;
   const baja = st.escuchar(() => { if (document.activeElement?.closest?.('.org-atletas') && document.activeElement.matches('input')) return; clearTimeout(tocando); tocando = setTimeout(pintarLista, 60); });
-  return { nodo, salir: baja, alActivar: pintarLista };
+  // Para la paleta de comandos y el atajo «N»: crear o abrir la ficha de un atleta.
+  st.atletasUI = { nuevo: () => editar(null), editar: id => { const a = st.atletas().find(x => x.id === id); if (a) editar(a); } };
+  const quitarAtajo = registro.registrar([{ id: 'atletas:nuevo', grupo: 'acciones', vista: t('Atletas'), titulo: t('Añadir un atleta'), atajo: 'n', icono: 'plus', palabras: ['nuevo', 'crear', 'add', 'new'], activo: () => st.tab === 'atletas', ejecutar: () => editar(null) }]);
+  return { nodo, salir: () => { baja(); quitarAtajo(); st.atletasUI = null; }, alActivar: pintarLista };
 }

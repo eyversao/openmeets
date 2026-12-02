@@ -21,7 +21,7 @@
 
 **免费、开源。可以直接在网页上使用，也可以装在比赛场馆的电脑上，全程不需要互联网。**
 
-[![版本 1.2.0](https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.2.0-1F3A5F)](../../CHANGELOG.md)
+[![版本 1.2.0](https://img.shields.io/badge/%E7%89%88%E6%9C%AC-1.3.0-1F3A5F)](../../CHANGELOG.md)
 [![许可证: MIT](https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-111111)](../../LICENSE)
 [![在线试用](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%94%A8-openmeets.web.app-1F3A5F)](https://openmeets.web.app)
 [![Windows 安装程序](https://img.shields.io/badge/Windows-OpenMeets--Setup.exe-111111?logo=windows&logoColor=white)](https://github.com/eyversao/openmeets/releases/latest)
@@ -113,6 +113,15 @@ flowchart LR
 服务器是一个单独的 Rust 可执行文件，网页应用就内置在里面，所以普通笔记本也能为场馆里所有手机提供服务。比赛数据以纯 JSON 文件保存在这台电脑上，应用无需联网即可打开。
 
 ## 功能
+
+### 1.3.0 新增：操作更快
+
+- **命令面板**（Ctrl/⌘+K 或 `/`）：搜索选手、比赛和页面，并用简短的文字快速修改，支持预览和撤销，例如 `rack andrés 13`、`intento 2 juan 220` 或 `grupo B`。
+- **键盘快捷键**：`g` 加一个字母切换页面，`?` 查看当前页面的快捷键。
+- **总览面板**：组织者一眼看到整场比赛，各平台实时状态，以及可直接编辑的选手与试举表格。
+- **热身区** 参照 LiftingCast 直播样式：出场顺序、带倒计时的组别队列和关注卡片。
+- **手机与电脑**：手机底部导航、44 像素触控目标，大屏幕使用更宽的布局。
+
 
 ### 赛前：按阶段和岗位组织
 

@@ -21,7 +21,7 @@
 
 **Free and open source. Use it on the web, or install it at the venue and run the whole meet without internet.**
 
-[![Version 1.2.0](https://img.shields.io/badge/version-1.2.0-1F3A5F)](CHANGELOG.md)
+[![Version 1.3.0](https://img.shields.io/badge/version-1.3.0-1F3A5F)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-111111)](LICENSE)
 [![Try it online](https://img.shields.io/badge/try%20it-openmeets.web.app-1F3A5F)](https://openmeets.web.app)
 [![Windows installer](https://img.shields.io/badge/Windows-OpenMeets--Setup.exe-111111?logo=windows&logoColor=white)](https://github.com/eyversao/openmeets/releases/latest)
@@ -113,6 +113,15 @@ flowchart LR
 The server is a single Rust executable with the web app inside, so an ordinary laptop can serve every phone in the gym. Meets are saved as plain JSON files on that computer, and the app opens without a connection.
 
 ## Features
+
+### New in 1.3.0: faster to run
+
+- **Command palette** (Ctrl/⌘+K or `/`): search lifters, meets and sections, and make quick changes in plain words with a preview and undo, such as `rack andrés 13`, `intento 2 juan 220` or `grupo B`.
+- **Keyboard shortcuts** everywhere: `g` + a letter to jump between sections and `?` to see the shortcuts of each screen.
+- **Panel**: the whole meet at a glance for the organizer, with every platform live and a spreadsheet-like table of lifters and attempts you can edit in place.
+- **Warm-up room** in the style of LiftingCast live, with the lifting order, the flight queue with a countdown and follow cards.
+- **Phones and desktops**: bottom navigation on phones, 44 px touch targets and wider layouts on large screens.
+
 
 ### Before the meet: organize by phases and positions
 

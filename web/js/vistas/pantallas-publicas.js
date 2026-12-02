@@ -13,6 +13,8 @@ import * as C from '../nucleo/competencia.js';
 import * as L from '../nucleo/luces-estado.js';
 import * as P from '../nucleo/pantallas.js';
 import { sesionesDe } from '../nucleo/programa.js';
+import * as V from '../nucleo/calentamiento-vivo.js';
+import { horarios, ritmoDe } from '../nucleo/horarios.js';
 import { conectarTarima, bloqueLuces, bloqueResultado } from './pantalla.js';
 import { cargaVisual } from './barra-visual.js';
 import { vigilante, botonSeguir, botonMeGusta, panelAvisos, prepararFans } from './_avisos.js';
@@ -88,22 +90,116 @@ export function cargadores(ctx) {
   });
 }
 
-/* ---------- Calentamiento ---------- */
+/* ---------- Calentamiento (estilo LiftingCast: en tarima, en cola y atletas seguidos) ---------- */
+
+const cuentaViva = (hasta, fmt, vacio = '') => el('b.num.cal-vivo', { 'data-hasta': hasta, 'data-fmt': fmt, 'data-vacio': vacio, text: '' });
+/** Cada segundo: refresca las cuentas atrás (mm:ss) y los «~N min» a partir de la hora estimada absoluta. */
+function pulsoCuentas(raiz) {
+  const refrescar = () => raiz.querySelectorAll('[data-hasta]').forEach(n => {
+    const ms = Number(n.dataset.hasta) - Date.now();
+    const txt = ms <= 0 && n.dataset.vacio ? n.dataset.vacio : n.dataset.fmt === 'min' ? `~${V.duracionTxt(Math.max(0, ms))}` : V.cuentaTxt(ms);
+    if (n.textContent !== txt) n.textContent = txt;
+  });
+  const id = setInterval(refrescar, 1000), obs = new MutationObserver(refrescar); // el observador pinta al instante lo recién dibujado
+  obs.observe(raiz, { childList: true, subtree: true });
+  return () => { clearInterval(id); obs.disconnect(); };
+}
+const claveSeguir = id => `openmeets.calentamiento.seguir.${id}`;
+const leerSeguidos = id => { try { const l = JSON.parse(localStorage.getItem(claveSeguir(id)) || '[]'); return Array.isArray(l) ? l.filter(x => typeof x === 'string').slice(0, 8) : []; } catch { return []; } };
+const guardarSeguidos = (id, l) => { try { localStorage.setItem(claveSeguir(id), JSON.stringify(l)); } catch { /* sin almacenamiento: solo esta visita */ } };
+const intentosTxt = n => (n === 1 ? t('1 intento') : t('{n} intentos', { n }));
+const detalle = (x, lev) => [t('{n}.º intento', { n: x.n + 1 }), x.rack ? `${t('Rack')} ${x.rack}` : '', lev === 'S' && x.combo && textoModo(x.combo, t)].filter(Boolean).join(' · ');
+
+/** Estado de salida de un atleta: «¡A tarima!», «Siguiente» o «sale en ~N intentos · ~M min» (vivo). */
+function estadoSalida(x) {
+  if (x.faltan === 0) return el('div.cal-sale.es-tarima', {}, [el('b', { text: t('¡A tarima!') })]);
+  if (x.faltan === 1) return el('div.cal-sale.es-siguiente', {}, [el('b', { text: t('Siguiente') })]);
+  return el('div.cal-sale', {}, [el('small', { text: t('sale en ~{n}', { n: intentosTxt(x.faltan) }) }), cuentaViva(x.salida, 'min')]);
+}
+
+function tarjetaSeguido(x, quitar) {
+  const principal = {
+    tarima: el('p.cal-seg-aviso', {}, [el('b', { text: t('¡A tarima!') })]),
+    siguiente: el('p.cal-seg-aviso', {}, [el('b', { text: t('Siguiente') })]),
+    faltan: el('p.cal-seg-tiempo', {}, [el('small', { text: t('Sale en ~{n}', { n: intentosTxt(x.faltan) }) }), cuentaViva(x.salida, 'cuenta')]),
+    flight: x.salida ? el('p.cal-seg-tiempo', {}, [el('small', { text: t('Su flight {f} empieza en', { f: x.flight }) }), cuentaViva(x.salida, 'cuenta', t('Por empezar'))]) : el('p.cal-seg-tiempo', {}, [el('small', { text: t('Flight {f}: aún sin hora estimada', { f: x.flight }) })]),
+    termino: el('p.cal-seg-tiempo', {}, [el('small', { text: t('Terminó sus intentos') })]),
+  }[x.estado];
+  return el('li.cal-seg', { class: `es-${x.estado}` }, [
+    el('div.cal-seg-cab', {}, [el('b', { text: x.nombre }), el('button.cal-quitar', { type: 'button', 'aria-label': t('Dejar de seguir a {nombre}', { nombre: x.nombre }), onclick: quitar, text: '×' })]),
+    x.estado === 'termino' ? null : el('p.cal-seg-peso', {}, [el('b.num', { text: x.kg ? kgTxt(x.kg) : '—' }), el('small', { text: ` kg · ${t(C.LEVANTES[x.lev])} · ${detalle(x, x.lev)}` })]),
+    principal,
+  ]);
+}
 
 export function calentamiento(ctx) {
-  const fila = x => el('li.pp-cal-fila', {}, [
-    el('div.pp-cal-quien', {}, [el('b', { text: x.nombre }), el('small', { text: [x.kg ? `${kgU(x.kg)}` : t('Sin peso'), x.rack ? `${t('Rack')} ${x.rack}` : '', x.combo && textoModo(x.combo, t)].filter(Boolean).join(' · ') })]),
-    el('div.pp-barras', { 'aria-label': t('Barras que faltan') }, [el('b.num', { text: x.barras }), el('small', { text: x.barras === 1 ? t('barra') : t('barras') })]),
-  ]);
+  const id = ctx.params.id;
+  let ids = leerSeguidos(id), ancla = { clave: '', ahora: Date.now() };
+  ctx.alSalir(pulsoCuentas(ctx.raiz));
   montar(ctx, {
-    titulo: 'Calentamiento', clase: 'pp-cal', envivo: 'calentamiento',
-    datos: (T, meet) => ({ ...P.calentamiento(meet, T.vivo(), T.plataforma()), sesionNombre: nombreSesion(sesionesDe(meet).find(s => String(s.id) === String(P.flightActual(meet, T.vivo(), T.plataforma()).sesion))) }),
-    dibujar: d => [
-      el('p.tv-meta', { text: [t(C.LEVANTES[d.lev]), d.sesionNombre, d.grupo ? t('Flight {f}', { f: d.grupo }) : ''].filter(Boolean).join(' · ') }),
-      d.orden.length || d.sinPeso.length ? el('ol.pp-cal', {}, [...d.orden, ...d.sinPeso].map(fila)) : el('p.tv-club', { text: t('Nadie con turno en este flight.') }),
-      d.despues.length ? el('div', {}, [el('p.tv-meta', { text: t('Ya cumplieron la ronda') }), el('ul.pp-cal.suave', {}, d.despues.map(fila))]) : null,
-      d.siguiente ? el('p.pp-flight-sig', {}, [el('small', { text: t('Siguiente flight') }), el('b', { text: ` ${t('Sesión')} ${d.siguiente.sesion} · ${d.siguiente.grupo} (${d.siguiente.atletas})` })]) : null,
-    ],
+    titulo: 'Calentamiento', clase: 'pp-calv', envivo: 'calentamiento',
+    datos: (T, meet) => {
+      const vivos = T.s.vivos || {}, p = T.plataforma();
+      // La hora de referencia solo se renueva cuando cambia algo del meet: entre cambios, la pantalla resta el reloj (cuenta atrás).
+      const clave = JSON.stringify([ids, p, Object.entries(vivos).map(([k, v]) => [k, v?.lev, v?.sesion, v?.grupo, v?.actual?.aid, v?.actual?.n]), (meet.atletas || []).map(a => [a.id, a.estado, a.sesion, a.grupo, a.lote, a.plataforma, a.intentos]), meet.sesiones]);
+      if (clave !== ancla.clave) ancla = { clave, ahora: Date.now() };
+      const o = { ahora: ancla.ahora, ritmo: ritmoDe(meet) };
+      o.h = horarios(meet, o);
+      const sesion = sesionesDe(meet).find(s => String(s.id) === String(P.flightActual(meet, T.vivo(), p).sesion));
+      const plats = T.plataformas();
+      return {
+        p, plats, sesionNombre: nombreSesion(sesion), ritmo: o.ritmo,
+        tab: V.tablero(meet, vivos, p, o),
+        otras: plats.length > 1 ? plats.map(x => { const tb = V.tablero(meet, vivos, x, o); return { nombre: x, flight: tb.flight, lev: tb.lev, quien: tb.enTarima?.nombre || tb.orden[0]?.nombre || '', prox: tb.cola[0] ? { flight: tb.cola[0].flight, inicio: tb.cola[0].inicio } : null }; }) : [],
+        seg: V.seguidos(meet, vivos, ids, o),
+        elegibles: (meet.atletas || []).filter(a => !C.inactivo(a) && !C.atletaTermino(a) && !ids.includes(a.id)).sort((x, y) => String(x.plataforma).localeCompare(String(y.plataforma)) || String(x.sesion).localeCompare(String(y.sesion), 'es', { numeric: true }) || String(x.grupo).localeCompare(String(y.grupo)) || String(x.nombre).localeCompare(String(y.nombre), 'es')).map(a => ({ id: a.id, nombre: a.nombre, flight: a.grupo || '', plataforma: a.plataforma || '' })),
+      };
+    },
+    dibujar: (d, meet, { T, repintar }) => {
+      const tb = d.tab, hayOrden = tb.orden.length > 0;
+      const poner = l => { ids = l.slice(0, 8); guardarSeguidos(id, ids); repintar(); };
+      const grupos = new Map();
+      for (const a of d.elegibles) { const k = d.plats.length > 1 ? `${a.plataforma} · ${t('Flight {f}', { f: a.flight })}` : t('Flight {f}', { f: a.flight }); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(a); }
+      const seguir = el('section.cal-seguir', { 'aria-label': t('Atletas seguidos') }, [
+        d.seg.length ? el('ul.cal-segs', {}, d.seg.map(x => tarjetaSeguido(x, () => poner(ids.filter(i => i !== x.id))))) : null,
+        d.elegibles.length ? el('label.cal-selector', {}, [el('span', { text: d.seg.length ? t('Seguir a otro atleta') : t('Seguir atleta') }), el('select', { onchange: e => { if (e.target.value) poner([...ids, e.target.value]); } }, [el('option', { value: '', text: t('Elige un atleta…') }), ...[...grupos].map(([k, l]) => el('optgroup', { label: k }, l.map(a => el('option', { value: a.id, text: a.nombre }))))])]) : null,
+      ]);
+      const prox = tb.cola[0], foco = tb.enTarima || tb.orden[0];
+      const enTarima = el('section.cal-tarima', { 'aria-label': t('En tarima') }, [
+        el('div.cal-cab', {}, [el('h2', { text: t('En tarima') }), el('p.tv-meta', { text: [d.p, d.sesionNombre, tb.flight ? t('Flight {f}', { f: tb.flight }) : '', hayOrden ? t(C.LEVANTES[tb.lev]) : '', tb.ronda != null ? t('Ronda {n}', { n: tb.ronda + 1 }) : ''].filter(Boolean).join(' · ') })]),
+        tb.ultimo ? el('p.cal-ultimo', { role: 'status' }, [el('b', { text: t('Último levantamiento del flight') })]) : null,
+        foco ? el('div.cal-foco', { class: tb.enTarima ? 'en-tarima' : '' }, [
+          el('small.cal-et', { text: tb.enTarima ? t('En tarima') : t('Sigue') }),
+          el('h3.cal-nombre', { text: foco.nombre }),
+          el('div.cal-cifras', {}, [el('div.tv-kg', {}, [el('span.tv-kg-num', { text: foco.kg ? kgTxt(foco.kg) : '—' }), el('span.tv-kg-u', { text: `kg${lb(foco.kg)}` })]), el('p.cal-det', { text: detalle(foco, tb.lev) })]),
+        ]) : el('p.tv-club', { text: tb.cola.length ? t('Esperando el siguiente flight') : t('Nadie con turno en este flight.') }),
+        hayOrden ? el('div.cal-bloque', {}, [
+          el('h3.cal-sub', { text: t('Orden de salida') }),
+          el('ol.cal-orden', {}, tb.orden.map((x, i) => el('li.cal-fila', { class: x.faltan === 0 ? 'es-tarima' : x.faltan === 1 ? 'es-siguiente' : '' }, [
+            el('span.cal-pos.num', { text: i + 1 }),
+            el('div.cal-quien', {}, [el('b', { text: x.nombre }), el('small', { text: detalle(x, tb.lev) })]),
+            el('div.cal-peso', {}, [el('b.num', { text: x.kg ? kgTxt(x.kg) : t('Sin peso') }), x.kg ? el('small', { text: 'kg' }) : null]),
+            estadoSalida(x),
+          ]))),
+        ]) : null,
+        tb.hechos.length ? el('div.cal-bloque', {}, [el('h3.cal-sub', { text: t('Ya levantaron esta ronda') }), el('ul.cal-hechos', {}, tb.hechos.map(x => el('li', { class: x.r === 1 ? 'valido' : 'nulo' }, [el('b', { text: x.nombre }), el('span.num', { text: `${kgTxt(x.kg)} kg` }), el('span.cal-marca', { text: x.r === 1 ? t('Válido') : t('Nulo') })])))]) : null,
+      ]);
+      const enCola = el('aside.cal-cola', { 'aria-label': t('En cola') }, [
+        el('h2', { text: t('En cola') }),
+        prox ? el('div.cal-reloj', {}, [
+          el('small', { text: t('Flight {f} empieza en', { f: prox.flight }) }),
+          el('p.cal-cuenta', {}, [cuentaViva(prox.inicio, 'cuenta', t('Por empezar'))]),
+          el('small', { text: `${t('Hora estimada')} ${V.horaTxt(prox.inicio)} · ${t('{n} atletas', { n: prox.atletas })}` }),
+        ]) : el('div.cal-reloj', {}, [el('small', { text: t('Último flight de esta tarima') }), tb.termina ? el('p.cal-hora', { text: `${t('Termina hacia las')} ${V.horaTxt(tb.termina)}` }) : null]),
+        tb.cola.length > 1 ? el('ol.cal-flights', {}, tb.cola.slice(1).map(f => el('li', {}, [el('b', { text: t('Flight {f}', { f: f.flight }) }), el('span.num', { text: `~${V.horaTxt(f.inicio)}` }), cuentaViva(f.inicio, 'min')]))) : null,
+        el('p.cal-ritmo', { text: t('Estimado con el ritmo real del meet: ~{s} s por intento. Puede variar.', { s: d.ritmo }) }),
+      ]);
+      const otras = d.otras.length ? el('nav.cal-tarimas', { 'aria-label': t('Plataformas') }, d.otras.map(o => el('button', { type: 'button', class: o.nombre === d.p ? 'activa' : '', 'aria-pressed': String(o.nombre === d.p), onclick: () => T.elegir(o.nombre) }, [
+        el('b', { text: o.nombre }), el('small', { text: [o.flight ? t('Flight {f}', { f: o.flight }) : '', t(C.LEVANTES[o.lev]), o.quien].filter(Boolean).join(' · ') }),
+        o.prox ? el('small', {}, [`${t('Flight {f} en', { f: o.prox.flight })} `, cuentaViva(o.prox.inicio, 'min')]) : null,
+      ]))) : null;
+      return [otras, seguir, el('div.cal-rejilla', {}, [enTarima, enCola])];
+    },
   });
 }
 

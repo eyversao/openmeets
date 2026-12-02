@@ -14,7 +14,7 @@ import { pildoraConexion, boton, errorEstado } from '../ui.js';
 import { abrirCanal } from '../canal.js';
 import * as C from '../nucleo/competencia.js';
 import * as L from '../nucleo/luces-estado.js';
-import { cargaVisual } from './barra-visual.js';
+import { barraVisual, coloresDe } from './barra-visual.js';
 import * as S from '../nucleo/sonidos.js';
 import * as R from '../nucleo/reloj.js';
 import { horarios, proximoFlight } from '../nucleo/horarios.js';
@@ -139,45 +139,20 @@ export function conectarTarima(id, { plataforma = '', alCambio = () => {}, alTic
 
 const ord = n => `${n}.º`;
 
-/** Los tres intentos del levantamiento con el color de su resultado; el que está en tarima, destacado. */
-const bloqueIntentos = vt => (vt.intentos.length
-  ? el('ol.tp-intentos', { 'aria-label': t('Intentos del levantamiento') }, vt.intentos.map((i, k) => el('li.tp-int', { class: [i.r === 1 ? 'valido' : i.r === -1 ? 'nulo' : '', k === vt.intento - 1 ? 'actual' : ''].join(' ').trim() }, [
-    el('small', { text: String(k + 1) }), el('b.num', { text: i.kg ? kgTxt(i.kg) : '—' }),
-  ])))
-  : null);
-
-/** «Si es válido» (puesto en su categoría con este intento) o el puesto de ahora, más el subtotal si el meet lo muestra. */
+/** Qué pasa con su puesto si levanta (o dónde va ahora), en lenguaje llano y con medalla si es podio. */
 function bloquePuesto(vt) {
   const pr = vt.proyeccion, pu = vt.puesto;
   if (!pr && !pu && !vt.subtotal) return null;
-  const sube = pr && pr.antes != null && pr.despues < pr.antes;
-  return el('div.tp-card.tp-puesto', { class: sube ? 'sube' : '' }, [
-    el('small.tp-et', { text: pr ? t('Si es válido') : t('Puesto ahora') }),
-    pr || pu ? el('p.tp-puesto-n', {}, [el('b.num', { text: ord(pr ? pr.despues : pu.n) }), el('span', { text: t('de {n}', { n: pr ? pr.de : pu.de }) })]) : null,
-    pr && pr.antes != null ? el('small.tp-sub', { text: `${sube ? '▲ ' : ''}${t('Ahora {p}', { p: ord(pr.antes) })}` }) : pr ? el('small.tp-sub', { text: t('Aún sin puesto') }) : null,
-    vt.subtotal ? el('small.tp-sub', {}, [`${t('Subtotal')} `, el('b.num', { text: fmtKg(vt.subtotal) })]) : null,
-  ]);
-}
-
-const META = { ganar: 'Para ganar', podio: 'Para el podio' };
-/** «Necesita X kg»: lo que falta para ganar, el podio o pasar al de arriba; en el último intento, los dos escenarios. */
-function bloqueNecesita(vt) {
-  const nc = vt.necesita;
-  if (!nc) return null;
-  if (nc.ultimo) {
-    return el('div.tp-card.tp-nec', {}, [
-      el('small.tp-et', { text: t('Último intento') }),
-      el('p.tp-esc', {}, [el('span', { text: t('Válido') }), el('b.num', { text: nc.valido ? ord(nc.valido) : '—' })]),
-      el('p.tp-esc.nulo', {}, [el('span', { text: t('Nulo') }), el('b.num', { text: nc.puesto ? ord(nc.puesto) : t('sin total') })]),
-    ]);
-  }
-  if (!nc.metas.length) return nc.puesto === 1 ? el('div.tp-card.tp-nec', {}, [el('small.tp-et', { text: t('Lidera su categoría') })]) : null;
-  return el('div.tp-card.tp-nec', {}, [
-    el('small.tp-et', { text: t('Necesita') }),
-    ...nc.metas.slice(0, 3).map(m => el('p.tp-meta', { class: m.alcanza ? 'ok' : '' }, [
-      el('span', { text: m.meta === 'subir' ? t('Pasar a {n}', { n: m.rival }) : t(META[m.meta]) }),
-      el('b.num', { text: m.kg == null ? '—' : m.alcanza ? t('Con este') : `${kgTxt(m.kg)} kg` }),
-    ])),
+  const n = pr ? pr.despues : pu?.n, de = pr ? pr.de : pu?.de, antes = pr?.antes;
+  const frase = !pr ? t('Su puesto ahora')
+    : antes == null ? (n <= 3 ? t('Entra al podio') : t('Entra en la clasificación'))
+    : n < antes ? (n <= 3 && antes > 3 ? t('Sube al podio desde el {p}', { p: ord(antes) }) : t('Sube del {a} al {b}', { a: ord(antes), b: ord(n) }))
+    : t('Mantiene el {p}', { p: ord(n) });
+  return el('div.tp-card.tp-puesto', { class: [pr && antes != null && n < antes ? 'sube' : '', n && n <= 3 ? `podio p${n}` : ''].join(' ').trim() }, [
+    el('small.tp-et', { text: pr ? t('Si lo levanta') : t('Clasificación') }),
+    n ? el('div.tp-pos', {}, [el('span.tp-medalla', { 'aria-hidden': 'true', text: String(n) }), el('div.tp-pos-txt', {}, [el('b', { text: t('{p} lugar', { p: ord(n) }) }), el('span', { text: t('de {n} en su categoría', { n: de }) })])]) : null,
+    el('p.tp-frase', { text: frase }),
+    vt.subtotal ? el('small.tp-sub', {}, [`${t('Total actual')} `, el('b.num', { text: fmtKg(vt.subtotal) })]) : null,
   ]);
 }
 
@@ -283,9 +258,12 @@ export default async function (ctx) {
         vt.combo && vt.combo.modo !== 'normal' ? imagenCombo(vt.combo.modo, { tam: 56, titulo: textoModo(vt.combo, t) }) : null,
         el('h2.tv-nombre', { class: vt.nombre.length > 22 ? 'largo' : '', text: vt.nombre }),
         el('p.tv-club', { text: [vt.club, vt.pais, vt.categoria].filter(Boolean).join(' · ') }),
-        el('div.tp-kgfila', {}, [el('div.tv-kg', {}, [el('span.tv-kg-num', { text: kgTxt(vt.kg) }), el('span.tv-kg-u', { text: `kg${lb(vt.kg)}` })]), bloqueIntentos(vt)]),
+        el('div.tp-kgfila', {}, [el('div.tv-kg', {}, [el('span.tv-kg-num', { text: kgTxt(vt.kg) }), el('span.tv-kg-u', { text: `kg${lb(vt.kg)}` })])]),
       ]));
-    poner(zCarga, JSON.stringify([vt.hayAtleta, vt.carga, unidades.libras]), () => (vt.hayAtleta ? cargaVisual(vt.carga, { meet, grande: true }) : null));
+    poner(zCarga, JSON.stringify([vt.hayAtleta, vt.carga, unidades.libras]), () => (vt.hayAtleta ? el('div.tp-barra', {}, [ // solo el dibujo de la barra, grande; la franja de discos va en la pantalla de cargadores
+      barraVisual(vt.carga?.discos || [], { seguro: (vt.carga?.collar || 0) > 0, colores: coloresDe(meet) }),
+      vt.carga?.sobra > 0 ? el('p.franja-aviso', { role: 'alert', text: t('No se puede cargar con los discos disponibles: sobran {kg} kg por cargar.', { kg: kgTxt(vt.carga.sobra) }) }) : null,
+    ]) : null));
 
     const final = mo.tipo !== 'atleta';
     zCima.hidden = final; zCentro.hidden = final; zFinal.hidden = !final;
@@ -299,7 +277,6 @@ export default async function (ctx) {
     poner(zRes, JSON.stringify(vt.resultado), () => bloqueResultado(vt.resultado));
     poner(zMotivos, JSON.stringify(vt.motivos), () => bloqueMotivos(vt.motivos));
     poner(zPuesto, JSON.stringify([vt.proyeccion, vt.puesto, vt.subtotal]), () => bloquePuesto(vt));
-    poner(zNec, JSON.stringify(vt.necesita), () => bloqueNecesita(vt));
     zDecision.dataset.estado = vt.estado;
     zDecision.classList.toggle('valido', vt.estado === 'decision' && vt.resultado?.clase === 'valido');
     zDecision.classList.toggle('nulo', vt.estado === 'decision' && vt.resultado?.clase === 'nulo');

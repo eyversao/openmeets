@@ -1,0 +1,53 @@
+/* OpenMeets — paleta de comandos y hoja de atajos. Solo tokens de tokens.css (azul noche + acero). */
+
+.pal-fondo { position: fixed; inset: 0; z-index: 65; display: flex; justify-content: center; align-items: flex-start; padding: min(12vh, 6rem) var(--e-4) var(--e-4); background: color-mix(in srgb, var(--tinta) 45%, transparent); opacity: 0; transition: opacity var(--t-rapido) var(--mv-suave); overscroll-behavior: contain; }
+.pal-fondo.visible { opacity: 1; }
+.pal { width: min(40rem, 100%); max-height: min(34rem, 100%); display: flex; flex-direction: column; background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea); border-radius: var(--r-3); box-shadow: var(--sombra-2); overflow: hidden; transform: translateY(-6px); transition: transform var(--t-medio) var(--mv-suave); }
+.pal-fondo.visible .pal { transform: none; }
+
+.pal-campo { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-3) var(--e-4); border-bottom: 1px solid var(--linea); color: var(--tinta-3); }
+.pal-entrada { flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--tinta); font-size: 1.0625rem; outline: none; }
+.pal-entrada::placeholder { color: var(--tinta-3); }
+.pal-campo:focus-within { box-shadow: inset 0 -2px 0 var(--senal); }
+.pal-cerrar { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border: 0; background: transparent; border-radius: var(--r-1); }
+
+.pal kbd, .pal-ayuda kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border: 1px solid var(--linea); border-radius: 6px; background: var(--papel-2); color: var(--tinta-2); font: 500 .75rem var(--f-datos); }
+.pal-teclas { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+.pal-o { color: var(--tinta-3); font-size: .75rem; }
+
+.pal-lista { flex: 1; overflow-y: auto; padding: var(--e-2); overscroll-behavior: contain; }
+.pal-grupo { padding: var(--e-3) var(--e-3) var(--e-1); color: var(--tinta-3); font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.pal-fila { display: flex; align-items: center; gap: var(--e-3); min-height: 44px; padding: var(--e-2) var(--e-3); border-radius: var(--r-1); cursor: pointer; position: relative; }
+.pal-fila[aria-selected="true"] { background: var(--papel-2); }
+.pal-fila[aria-selected="true"]::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 2px; background: var(--senal); }
+.pal-fila.sin { cursor: default; }
+.pal-fila.sin .pal-titulo { color: var(--tinta-2); }
+.pal-ico { display: grid; place-items: center; flex: none; width: 28px; height: 28px; color: var(--tinta-3); }
+.pal-fila[aria-selected="true"] .pal-ico { color: var(--senal-texto); }
+.pal-txt { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.pal-titulo { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal-titulo mark { background: transparent; color: var(--senal-texto); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.pal-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--tinta-3); font-size: .8125rem; }
+.pal-sub.error { color: var(--aviso); white-space: normal; }
+.pal-fila.rapida .pal-titulo { font-weight: 600; white-space: normal; }
+.pal-enter { display: inline-flex; align-items: center; gap: var(--e-1); flex: none; color: var(--tinta-3); font-size: .75rem; }
+.pal-vacio { padding: var(--e-5) var(--e-4); color: var(--tinta-3); text-align: center; }
+.pal-estado:empty { display: none; }
+.pal-estado { padding: 0 var(--e-4) var(--e-2); color: var(--aviso); font-size: .8125rem; }
+
+.pal-pie { display: flex; gap: var(--e-4); flex-wrap: wrap; padding: var(--e-2) var(--e-4); border-top: 1px solid var(--linea); background: var(--papel-2); color: var(--tinta-3); font-size: .75rem; }
+.pal-pie span { display: inline-flex; align-items: center; gap: 4px; }
+
+.pal-ayuda { display: grid; gap: var(--e-4); }
+.pal-ayuda-titulo { font-size: .875rem; color: var(--tinta-2); margin-bottom: var(--e-2); }
+.pal-ayuda-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pal-ayuda-lista li { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); min-height: 36px; padding: 2px var(--e-2); border-bottom: 1px solid var(--linea); }
+.pal-ayuda-lista li:last-child { border-bottom: 0; }
+
+@media (max-width: 640px) {
+  .pal-fondo { padding: var(--e-3); align-items: flex-start; }
+  .pal { max-height: calc(100dvh - var(--e-5)); }
+  .pal-pie, .pal-teclas { display: none; }
+  .pal-ayuda .pal-teclas { display: inline-flex; }
+}
+@media (prefers-reduced-motion: reduce) { .pal-fondo, .pal { transition: none; transform: none; } }

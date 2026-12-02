@@ -3,7 +3,7 @@
 // /api/* nunca pasa por aquí (siempre red); tampoco el canal SSE ni ningún POST.
 // La lista y la versión las escribe scripts/sw-lista.mjs; no las edites a mano.
 /*LISTA*/
-const VERSION = 'b2f9f5314c';
+const VERSION = '19809ce46f';
 const ARCHIVOS = [
   '/',
   '/css/app.css',
@@ -24,6 +24,8 @@ const ARCHIVOS = [
   '/css/musica.css',
   '/css/nube.css',
   '/css/organizar.css',
+  '/css/paleta.css',
+  '/css/panel.css',
   '/css/pantalla.css',
   '/css/pantallas-publicas.css',
   '/css/perfil-atleta.css',
@@ -64,6 +66,8 @@ const ARCHIVOS = [
   '/js/nube/transporte.js',
   '/js/nucleo/bandeja.js',
   '/js/nucleo/calculo.js',
+  '/js/nucleo/calentamiento-vivo.js',
+  '/js/nucleo/comandos.js',
   '/js/nucleo/comborack.js',
   '/js/nucleo/competencia.js',
   '/js/nucleo/declaraciones.js',
@@ -109,6 +113,7 @@ const ARCHIVOS = [
   '/js/ui.js',
   '/js/util.js',
   '/js/vistas/_avisos.js',
+  '/js/vistas/_paleta.js',
   '/js/vistas/_perfil-atleta.js',
   '/js/vistas/_pronto.js',
   '/js/vistas/_publico.js',
@@ -155,6 +160,9 @@ const ARCHIVOS = [
   '/js/vistas/organizar/logica.js',
   '/js/vistas/organizar/meet.js',
   '/js/vistas/organizar/mesa.js',
+  '/js/vistas/organizar/ordenes.js',
+  '/js/vistas/organizar/panel-logica.js',
+  '/js/vistas/organizar/panel.js',
   '/js/vistas/organizar/pesaje.js',
   '/js/vistas/organizar/puestos.js',
   '/js/vistas/organizar/racks.js',

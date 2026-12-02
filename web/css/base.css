@@ -20,7 +20,7 @@
 @font-face { font-family: "Instrument Serif Fallback"; font-weight: 400; src: local("Times New Roman"), local("Liberation Serif"), local("Tinos"); size-adjust: 86.4%; ascent-override: 114.6%; descent-override: 35.9%; line-gap-override: 0%; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--e-7) + var(--e-5)); background: var(--papel); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--barra-alto, 102px) + var(--e-7)); background: var(--papel); }
 html.sin-scroll { overflow: hidden; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--papel); color: var(--tinta);
@@ -67,8 +67,8 @@ main:focus { outline: none; }
 .saltar:focus { top: var(--e-3); }
 
 .barra { position: sticky; top: 0; z-index: 20; background: var(--papel); border-bottom: 1px solid var(--linea); padding-top: env(safe-area-inset-top); }
-.barra-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); width: 100%; max-width: 70rem; margin-inline: auto; padding: var(--e-2) max(var(--e-4), env(safe-area-inset-right)) var(--e-2) max(var(--e-4), env(safe-area-inset-left)); min-height: 56px; }
-.marca { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 700; font-size: 1.25rem; letter-spacing: -.02em; }
+.barra-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); width: 100%; max-width: 70rem; margin-inline: auto; padding: var(--e-2) max(var(--e-4), env(safe-area-inset-right)) var(--e-2) max(var(--e-4), env(safe-area-inset-left)); height: 56px; }
+.marca { display: inline-flex; flex: none; white-space: nowrap; align-items: center; min-height: 44px; text-decoration: none; font-weight: 700; font-size: 1.25rem; letter-spacing: -.02em; }
 .marca-texto { background: linear-gradient(transparent 14%, var(--senal) 14%, var(--senal) 90%, transparent 90%); color: var(--senal-tinta); padding: 0 .2em; margin-left: -.2em; }
 .barra-acciones { display: flex; align-items: center; gap: var(--e-1); min-width: 0; }
 .barra-idioma .boton-texto { font-family: var(--f-datos); font-size: .8125rem; }
@@ -124,3 +124,52 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: .9375rem; }
   /* El HUD (html.hud-transparente) lo ve el público: allí manda &quieto=1, no la preferencia del PC que lo emite. */
   html:not(.hud-transparente) *, html:not(.hud-transparente) *::before, html:not(.hud-transparente) *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* ============================================================
+   Adaptación móvil · tableta · PC
+   --barra-alto: lo que ocupa la barra fija de arriba (las pestañas pegajosas se pegan debajo, no detrás).
+   --nav-bajo: lo que ocupa la barra inferior de móvil (lo fijo de abajo se levanta encima).
+   ============================================================ */
+:root { --barra-alto: calc(102px + env(safe-area-inset-top)); --nav-bajo: 0px; --ancho-org: 90rem; }
+/* Sin el retardo de doble toque y sin el destello gris en iOS/Android */
+a, button, summary, label, select, input, textarea, [role="button"], [role="tab"] { touch-action: manipulation; }
+html { -webkit-tap-highlight-color: transparent; }
+input[type="file"] { min-height: 44px; max-width: 100%; }
+input[type="file"]::file-selector-button { min-height: 36px; margin-right: var(--e-3); padding: 0 var(--e-3); border: 1px solid var(--linea); border-radius: var(--r-pill); background: var(--superficie); color: var(--tinta); font: inherit; cursor: pointer; }
+
+/* PC: Organizar y el resto de vistas de trabajo aprovechan el ancho (la barra de arriba se alinea con ellas) */
+@media (min-width: 1100px) {
+  .marco:has(.vista[data-vista^="organizar"]) :is(.barra-fila, .nav-lista), .vista[data-vista^="organizar"] > .contenedor { max-width: var(--ancho-org); }
+  .vista[data-vista^="organizar"] > .contenedor { padding-inline: max(var(--e-6), env(safe-area-inset-left)) max(var(--e-6), env(safe-area-inset-right)); }
+  .marco:has(.vista[data-vista^="organizar"]) :is(.barra-fila, .nav-lista) { padding-inline: max(var(--e-6), env(safe-area-inset-left)) max(var(--e-6), env(safe-area-inset-right)); }
+}
+
+/* Móvil: las 4 secciones pasan a una barra inferior al alcance del pulgar */
+@media (max-width: 720px) {
+  :root { --barra-alto: calc(57px + env(safe-area-inset-top)); --nav-bajo: calc(60px + env(safe-area-inset-bottom)); }
+  :root:has(.marco.sin-marco) { --nav-bajo: 0px; }
+  .marco:not(.sin-marco) { padding-bottom: var(--nav-bajo); }
+  .nav { position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--papel); border-top: 1px solid var(--linea); padding-bottom: env(safe-area-inset-bottom); }
+  .nav-lista { gap: 0; padding-inline: max(var(--e-2), env(safe-area-inset-left)) max(var(--e-2), env(safe-area-inset-right)); overflow: visible; }
+  .nav-enlace { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 59px; padding: var(--e-1) 0; font-size: .75rem; line-height: 1.1; }
+  .nav-enlace > svg { display: block; }
+  .nav-enlace[aria-current="page"]::after { top: -1px; bottom: auto; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; z-index: 0; }
+  .barra-fila { padding-inline: max(var(--e-3), env(safe-area-inset-left)) max(var(--e-3), env(safe-area-inset-right)); }
+  .barra-acciones { gap: 0; }
+  /* Tabla ancha: se desliza dentro de su caja y la primera columna queda fija */
+  :where(.tabla-caja, .pp-scroll) :where(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--superficie); box-shadow: 1px 0 0 var(--linea); }
+  :where(.tabla-caja, .pp-scroll) th:first-child { background: var(--papel-2); }
+  .pp-scroll :where(td):first-child { background: var(--papel); }
+}
+
+/* Teléfonos de 360 px: la píldora de conexión queda en un punto de color (el texto sigue para lectores de pantalla) */
+@media (max-width: 400px) {
+  .barra .conexion { padding: 2px 10px; margin-right: var(--e-1); }
+  .barra .conexion-texto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* Teclado: el contorno de foco no se recorta dentro de las barras que se deslizan */
+.pestana:focus-visible, .nav-enlace:focus-visible, .segmento:focus-visible { outline-offset: -3px; }
+
+/* Sin ratón (táctil): nada depende del hover y los controles que se atenuaban se ven completos */
+@media (hover: none) { .tv-controles { opacity: 1; } .ev-abrir { opacity: 1; } }

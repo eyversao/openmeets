@@ -86,6 +86,11 @@ let limpiezas = [];
 let token = 0;
 let rutaActual = null;
 const estilosCargados = new Set();
+let paletaMod = null, desmontarPaleta = null;
+
+/** La paleta de comandos (Ctrl/⌘ K) se carga aparte: el teclado y el botón de búsqueda la abren. */
+async function abrirPaletaGlobal(texto = '') { paletaMod ||= await import('./vistas/_paleta.js'); paletaMod.abrirPaleta(servicios, texto); }
+async function montarPaletaGlobal() { desmontarPaleta?.(); paletaMod ||= await import('./vistas/_paleta.js'); desmontarPaleta = paletaMod.montarPaleta(servicios); estilos('paleta'); }
 
 const estadoEfectivo = () => (canalVinculado ? canalVinculado.estado() : estadoSondeo);
 
@@ -160,6 +165,8 @@ function construirMarco(raiz) {
     menuContextual(e.currentTarget, Object.entries(IDIOMAS).map(([k, nombre]) => ({ texto: nombre, icono: k === idioma() ? 'check' : null, onclick: () => fijarIdioma(k) })));
   } });
   botonIdioma.classList.add('barra-idioma');
+  const botonBuscar = boton({ icono: 'buscar', variante: 'fantasma', etiqueta: t('Buscar y comandos'), title: t('Buscar y comandos'), onclick: () => abrirPaletaGlobal() });
+  botonBuscar.classList.add('barra-buscar');
   const botonTema = boton({ icono: esOscuro() ? 'sol' : 'luna', variante: 'fantasma', etiqueta: t('Cambiar entre tema claro y oscuro'), onclick: () => {
     fijarTema(esOscuro() ? 'claro' : 'oscuro');
     botonTema.replaceChildren(icono(esOscuro() ? 'sol' : 'luna'));
@@ -178,7 +185,7 @@ function construirMarco(raiz) {
     el('header.barra', {}, [
       el('div.barra-fila', {}, [
         el('a.marca', { href: '/', 'aria-label': 'OpenMeets' }, [el('span.marca-texto', { text: 'OpenMeets' })]),
-        el('div.barra-acciones', {}, [pildora, botonIdioma, botonTema]),
+        el('div.barra-acciones', {}, [pildora, botonBuscar, botonIdioma, botonTema]),
       ]),
       el('nav.nav', { 'aria-label': t('Principal') }, el('div.nav-lista', {}, NAV.map(n => el('a.nav-enlace', { href: n.href, dataset: { nav: n.id } }, [icono(n.icono, { tam: 18 }), el('span', { text: t(n.texto) })])))),
     ]),
@@ -268,11 +275,12 @@ async function arrancar() {
   const raiz = $('#app');
   construirMarco(raiz); adaptarMarco(raiz);
   interceptarEnlaces();
-  alCambiarIdioma(() => { const desv = desvincular; construirMarco(raiz); adaptarMarco(raiz); void desv; if (canalVinculado) pildora.poner(canalVinculado.estado()); pintar(); });
+  alCambiarIdioma(() => { const desv = desvincular; construirMarco(raiz); adaptarMarco(raiz); void desv; if (canalVinculado) pildora.poner(canalVinculado.estado()); montarPaletaGlobal(); pintar(); });
   window.addEventListener('online', () => { fallosSondeo = 0; sondear(); });
   window.addEventListener('offline', () => { estadoSondeo = 'sin-red'; pintarConexion(); });
   sondear();
   await pintar();
+  montarPaletaGlobal().catch(e => console.warn('[openmeets] paleta de comandos', e));
   // El service worker se registra con la página ya pintada y en reposo: su precarga de ~100 archivos no compite con el primer pintado.
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const registrar = () => navigator.serviceWorker.register('/sw.js').catch(() => { /* sin sw.js o sin contexto seguro: la web funciona igual */ });

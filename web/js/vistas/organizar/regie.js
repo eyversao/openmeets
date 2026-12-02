@@ -20,6 +20,7 @@ import { momentoObs } from '../../nucleo/obs.js';
 import { detectarNube } from '../../nube/modo.js';
 import { crearPanelObs } from './regie-obs.js';
 import { crearBandeja } from './regie-bandeja.js';
+import { registro } from '../../nucleo/comandos.js';
 
 const MAX_LOGOS_CHARS = 56000;                          // el canal admite 64 KB por mensaje
 const PRESETS = ['Volvemos en 10 min', 'Descanso entre grupos', 'Cambio de discos'];
@@ -108,10 +109,11 @@ export function montar(st) {
   /* ---------- controles ---------- */
   const estado = el('p.suave.pequeno', { role: 'status' });
   const url = () => `${location.origin}/meets/${encodeURIComponent(st.id)}/hud?t=${encodeURIComponent(plat)}`;
-  const modo = segmentado({ etiqueta: t('Modo'), opciones: [{ valor: 'auto', texto: 'AUTO' }, { valor: 'manual', texto: 'MANUAL' }], valor: 'auto', onChange: v => {
+  const cambiarModo = v => {
     if (v === regie().modo) return;
     publicar(v === 'manual' ? { modo: 'manual', escena: escenaEfectiva(regie(), vistaTarima(st.meet, st.vivos[plat]), st.vivos[plat], Date.now(), desde, st.meet) } : { modo: 'auto', escena: '', dur: 0 });
-  } });
+  };
+  const modo = segmentado({ etiqueta: t('Modo'), opciones: [{ valor: 'auto', texto: 'AUTO' }, { valor: 'manual', texto: 'MANUAL' }], valor: 'auto', onChange: cambiarModo });
   const selPlat = st.plataformas().length > 1 ? select({ etiqueta: t('Plataforma'), opciones: st.plataformas(), valor: plat, onChange: v => { plat = v; modo.poner?.(regie().modo, false); pintarControles(); refrescar(); } }) : null;
   const barra = el('div.rg-barra', {}, [selPlat, modo,
     boton({ texto: t('Copiar enlace del HUD'), icono: 'enlace', variante: 'secundario', onclick: async () => { await copiar(url()); toast(t('Enlace copiado. En OBS: Fuente de navegador, 1920×1080.'), { tipo: 'ok' }); } }),
@@ -234,13 +236,12 @@ export function montar(st) {
   const bandeja = crearBandeja(st);
   bandeja.revisar();
 
-  /* ---------- teclado 1-9 ---------- */
-  const teclas = e => {
-    if (!activo || e.ctrlKey || e.metaKey || e.altKey || e.target?.matches?.('input, textarea, select')) return;
-    const i = '123456789'.indexOf(e.key);
-    if (i >= 0 && ESCENAS[i]) { e.preventDefault(); elegir(ESCENAS[i].id); }
-  };
-  document.addEventListener('keydown', teclas);
+  /* ---------- teclado 1-9 (en el registro de atajos: salen en «?» y en la paleta) ---------- */
+  const quitarTeclas = registro.registrar(ESCENAS.slice(0, 9).map((e, i) => ({
+    id: `regie:escena:${e.id}`, grupo: 'acciones', vista: t('Transmisión'), titulo: t('Escena: {e}', { e: t(e.texto) }), atajo: String(i + 1), palabras: ['escena', 'scene', 'hud', 'obs'],
+    activo: () => activo && st.tab === 'regie', ejecutar: () => elegir(e.id),
+  })));
+  st.regie = { elegir, modo: cambiarModo, ajustar: publicar, actual: () => regie() };
 
   const quitar = [
     st.canal.escucharRegie(m => { for (const [p, r] of Object.entries(m)) if (p !== plat || r.v !== regies[p]?.v) { if (p === plat && r.v !== regies[p]?.v) desde = Date.now(); regies[p] = r; } pintarControles(); refrescar(); }),
@@ -259,6 +260,6 @@ export function montar(st) {
 
   function alActivar() { activo = true; pintarControles(); pintarRedes(); refrescar(); clearInterval(timer); timer = setInterval(refrescar, 1000); }
   function alDesactivar() { activo = false; clearInterval(timer); }
-  function salir() { alDesactivar(); clearInterval(timerObs); obsPanel.salir(); bandeja.salir(); document.removeEventListener('keydown', teclas); ro?.disconnect(); quitar.forEach(f => f()); }
+  function salir() { alDesactivar(); clearInterval(timerObs); obsPanel.salir(); bandeja.salir(); quitarTeclas(); st.regie = null; ro?.disconnect(); quitar.forEach(f => f()); }
   return { nodo, alActivar, alDesactivar, salir };
 }

@@ -41,3 +41,12 @@
 
 .evj-mando .conexion { justify-self: end; }
 .evj-nombre-in:focus-visible, .evj-bt-nombre:focus-visible, .evj-mando .evj-bt:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+
+/* Notch y bordes redondeados (iOS) y teléfono apaisado: los mandos caben sin deslizar */
+.evp.evj.evj-mando { padding-top: max(12px, env(safe-area-inset-top)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .evp.evj.evj-mando { gap: 6px; }
+  .evj-mando .evj-bt { min-height: 64px; }
+  .evj-mando .evj-fila .evj-bt { min-height: 52px; }
+  .evj-acceso.espera .evj-codigo-num { font-size: clamp(40px, 14vh, 72px); }
+}

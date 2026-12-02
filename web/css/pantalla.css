@@ -224,3 +224,40 @@
 .pub-horario b { font-variant-numeric: tabular-nums; }
 .pub-horario small { color: var(--tinta-3); }
 .pub-horario .terminado { opacity: .55; }
+
+/* Tarima: sin intentos, sin franja de discos ni «Necesita» (pedido del usuario). La barra cargada, el reloj y las luces crecen. */
+.tp-carga .tp-barra { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--u) * .6); width: 100%; }
+.tp-carga .tp-barra .barra-visual { width: auto; height: calc(var(--u) * 20); aspect-ratio: 476 / 260; }
+.tp .tv-reloj { font-size: calc(var(--u) * 13.5); }
+.evp-tv.tp .ev-luces { gap: calc(var(--u) * 3.6); }
+.evp-tv.tp .ev-luces.grandes .ev-luz { width: calc(var(--u) * 8.6); height: calc(var(--u) * 8.6); }
+@media (max-aspect-ratio: 1/1) { .tp-carga .tp-barra { align-items: flex-start; } }
+/* El reloj y las luces suben al hueco central (entre el nombre y la barra, que quedó libre) para caber sobre la franja */
+.tp-centro { margin-top: calc(var(--u) * -6); }
+.tp .tv-reloj { font-size: calc(var(--u) * 12.5); }
+.evp-tv.tp .ev-luces.grandes .ev-luz { width: calc(var(--u) * 8); height: calc(var(--u) * 8); }
+@media (max-aspect-ratio: 1/1) { .tp-centro { margin-top: 0; } }
+
+/* El centro (reloj y luces) se ajusta al alto que queda en cualquier pantalla: nunca lo tapa la franja inferior */
+.tp .tv-cuerpo { min-height: 0; }
+.tp-centro { flex: 1 1 0; min-height: 0; container-type: size; align-items: center; }
+.tp .tv-decision { height: 100%; justify-content: center; }
+.tp .tv-reloj { font-size: min(calc(var(--u) * 12.5), 34cqh); }
+.evp-tv.tp .ev-luces.grandes .ev-luz { width: min(calc(var(--u) * 8), 24cqh); height: min(calc(var(--u) * 8), 24cqh); }
+.evp-tv.tp .ev-luces { gap: min(calc(var(--u) * 3.6), 9cqh); }
+
+/* Tarjeta de puesto, en lenguaje llano: medalla + «1.º lugar de 6» + qué cambia */
+.tp-card.tp-puesto { gap: calc(var(--u) * .7); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.8); border-left-width: 0; box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 2.4) rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .06); background: linear-gradient(160deg, color-mix(in srgb, var(--superficie) 92%, var(--senal) 8%), var(--superficie)); }
+.tp-pos { display: flex; align-items: center; gap: calc(var(--u) * 1.2); }
+.tp-medalla { flex: none; width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); border-radius: 50%; display: grid; place-items: center; font: 700 calc(var(--u) * 2.8)/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--tinta); background: var(--papel-2); box-shadow: inset 0 0 0 calc(var(--u) * .18) var(--linea); }
+.tp-puesto.p1 .tp-medalla { color: #2A1F00; background: radial-gradient(circle at 35% 30%, #FFF1B8, #E7B93A 55%, #B7861A); box-shadow: 0 0 calc(var(--u) * 2) rgb(231 185 58 / .45); }
+.tp-puesto.p2 .tp-medalla { color: #1A1F26; background: radial-gradient(circle at 35% 30%, #FFFFFF, #C9D1DB 55%, #8E99A6); }
+.tp-puesto.p3 .tp-medalla { color: #2A1406; background: radial-gradient(circle at 35% 30%, #F6CFA6, #C27C42 55%, #8A4E22); }
+.tp-pos-txt { display: grid; gap: calc(var(--u) * .2); }
+.tp-pos-txt b { font: 700 calc(var(--u) * 3.1)/1 var(--f-ui); letter-spacing: -.02em; }
+.tp-pos-txt span { font-size: calc(var(--u) * 1.35); color: var(--tinta-2); }
+.tp-frase { margin: 0; font: 600 calc(var(--u) * 1.7)/1.2 var(--f-ui); color: var(--tinta); }
+.tp-puesto.sube .tp-frase { color: var(--ok); }
+.tp-puesto.sube .tp-frase::before { content: "▲ "; }
+.tp .tv-reloj { font-size: min(calc(var(--u) * 13), 46cqh); }
+.evp-tv.tp .ev-luces.grandes .ev-luz { width: min(calc(var(--u) * 8.4), 28cqh); height: min(calc(var(--u) * 8.4), 28cqh); }

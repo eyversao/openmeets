@@ -16,9 +16,11 @@ import { boton, pestanas, segmentado, pildoraEstadoMeet, vacio, errorEstado, esq
 import { cargarCss, cabecera, pantallaPin, enlaceExterno, avisoError } from './comun.js';
 import { pildoraNube } from '../nube-ui.js';
 import { vigilarTerminada } from './informe.js';
+import { ordenesDe } from './ordenes.js';
 import { cargarRol, esRolDeEquipo, TABS_DE_ROL } from '../federacion/rol.js';
 
 const TABS = [
+  { id: 'panel', texto: 'Panel', carga: () => import('./panel.js') },
   { id: 'datos', texto: 'Datos', carga: () => import('./datos.js') },
   { id: 'atletas', texto: 'Atletas', carga: () => import('./atletas.js') },
   { id: 'divisiones', texto: 'Divisiones', carga: () => import('./divisiones.js') },
@@ -36,6 +38,7 @@ const TABS = [
 ];
 /** Las 4 fases del meet; cada una agrupa sus pestañas (las URLs /organizar/:id/<pestaña> no cambian). */
 const FASES = [
+  { id: 'panel', texto: 'Panel', tabs: ['panel'] },
   { id: 'preparar', texto: 'Preparar', tabs: ['datos', 'atletas', 'divisiones', 'inscripciones', 'flights'] },
   { id: 'puestos', texto: 'Puestos', tabs: ['puestos', 'pesaje', 'racks', 'mesa', 'jueces', 'regie'] },
   { id: 'supervisar', texto: 'Supervisar', tabs: ['central'] },
@@ -123,6 +126,7 @@ function crearEstado(ctx, meet) {
   };
   st.plataformas = () => (st.meet.plataformas?.length ? st.meet.plataformas : ['Tarima 1']);
   st.irA = tab => st.mostrar?.(tab);
+  st.tabsVisibles = () => TABS_VISIBLES.map(x => x.id);   // lo que ve este rol: la paleta de comandos solo ofrece eso
   return st;
 }
 
@@ -222,7 +226,9 @@ function montarMarco(ctx, meet, { sinRoles = false } = {}) {
   pintarCabecera();
   reemplazar(ctx.raiz, raiz);
 
+  const quitarOrdenes = ordenesDe(st);   // paleta de comandos: ir a pestañas, atletas y órdenes rápidas de este meet
   const limpiar = () => {
+    quitarOrdenes();
     clearTimeout(st.reintento);
     quitar.forEach(f => f());
     for (const p of Object.values(st.panes)) { try { p.vista?.salir?.(); } catch (e) { console.warn('[openmeets] salir', e); } }
@@ -263,7 +269,7 @@ export default async function (ctx) {
     const m = montarMarco(ctx, meet, { sinRoles: !!info?.cuentas });   // en la nube no hay roles de equipo
     limpieza = m.limpiar;
     const pedida = ALIAS[ctx.params.pestana] || ctx.params.pestana;
-    await m.mostrar(TABS_VISIBLES.some(x => x.id === pedida) ? pedida : (meet.atletas.length ? 'mesa' : 'atletas'), { urlReemplazar: !TABS_VISIBLES.some(x => x.id === pedida) });
+    await m.mostrar(TABS_VISIBLES.some(x => x.id === pedida) ? pedida : (meet.atletas.length ? (TABS_VISIBLES.some(x => x.id === 'panel') ? 'panel' : 'mesa') : 'atletas'), { urlReemplazar: !TABS_VISIBLES.some(x => x.id === pedida) });
   };
   await cargar();
   return () => { limpieza?.(); limpieza = null; };

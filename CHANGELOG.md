@@ -2,6 +2,20 @@
 
 All notable changes to OpenMeets. Versions follow [Semantic Versioning](https://semver.org).
 
+## [1.3.0] - 2026-12-02
+
+### Faster to run
+- **Command palette** (Ctrl/⌘+K, or «/»): search lifters, meets and sections, and make quick changes in plain words with a preview and undo, for example «rack andrés 13», «peso lucía 62,5», «intento 2 juan 220», «grupo B», «escena clasificación».
+- **Keyboard shortcuts** everywhere: «g» + a letter to jump between sections, «?» to see the shortcuts of each screen, and per-station keys (table, weigh-in, warm-up, broadcast).
+- **Panel**: a new first tab for the organizer that shows the whole meet at a glance (status, every platform live, weigh-in, judges, broadcast, rule warnings, live podiums and recent activity) with a spreadsheet-like table of lifters and attempts that can be edited in place.
+
+### Screens
+- **Stage display**: larger bar drawing, clock and judge lights that always fit the screen; a clearer «If it's good» card with a medal and plain-language place change. Attempt boxes, the plate strip and the «needs» card were removed from this screen.
+- **Warm-up room** in the style of LiftingCast live: lifting order with «up in ~N attempts · ~M min», the queue of upcoming flights with a countdown, and follow cards for lifters.
+
+### Mobile and desktop
+- Bottom navigation on phones, sticky tabs below the header, bottom sheets for dialogs, 44 px touch targets, no horizontal scrolling, wider layouts on large screens, and a table-first layout on phones.
+
 ## [1.2.0] - 2026-12-02
 
 ### Organizing

@@ -13,6 +13,7 @@ import { ordenarAtletas } from './logica.js';
 import { lineaRack } from '../../nucleo/comborack.js';
 import './comun.js'; // registra el icono «qr»
 import { camposDocumento, documentoCambio } from './documento.js';
+import { registro } from '../../nucleo/comandos.js';
 
 const LEV = { S: 'Sentadilla', B: 'Banca', D: 'Peso muerto' };
 const CLAVE_POR = 'openmeets.pesadoPor';
@@ -88,6 +89,7 @@ export function montar(st) {
     const todos = ordenarAtletas(atletas());
     const q = e.texto.trim();
     const vis = todos.filter(a => (e.filtro === 'todos' || (e.filtro === 'pendientes') === !estaPesado(a)) && (!q || contiene(`${a.nombre} ${a.club}`, q) || String(a.lote) === q.replace('#', '')));
+    e.vis = vis.map(a => a.id);   // el orden de la lista: ↑ y ↓ se mueven por él
     if (!todos.length) { reemplazar(lista, vacio({ icono: 'usuarios', titulo: t('Aún no hay atletas para pesar'), texto: t('Confirma inscripciones o añade atletas y vuelve aquí el día del pesaje.'), accion: { texto: t('Ir a Inscripciones'), icono: 'flecha-der', onclick: () => st.irA('inscripciones') } })); return; }
     if (!vis.length) { reemplazar(lista, vacio({ icono: 'buscar', titulo: t('Nadie coincide'), texto: t('Busca por nombre, club o número de lote.'), accion: { texto: t('Quitar filtros'), onclick: () => { Object.assign(e, { filtro: 'todos', texto: '' }); pintarBarra(); pintarLista(); } } })); return; }
     reemplazar(lista, vis.map(a => el('button.pes-item', { type: 'button', role: 'listitem', 'aria-current': e.sel === a.id ? 'true' : null, dataset: { id: a.id, pesado: estaPesado(a) ? '1' : '0' }, onclick: () => elegir(a.id) }, [
@@ -190,7 +192,16 @@ export function montar(st) {
     el('div.pes-rejilla', {}, [el('div.pes-izq', {}, [barra, lista]), panel]),
   ]);
   pintarBarra(); pintarTodo();
+  /** ↑ / ↓: el atleta anterior o siguiente de la lista (sin salir del campo de peso). */
+  const mover = d => { const l = e.vis || []; if (!l.length) return; const i = l.indexOf(e.sel); elegir(l[i < 0 ? (d > 0 ? 0 : l.length - 1) : Math.min(l.length - 1, Math.max(0, i + d))]); };
+  const activoPesaje = () => st.tab === 'pesaje';
+  const quitarAtajos = registro.registrar([
+    { id: 'pesaje:siguiente', grupo: 'acciones', vista: t('Pesaje'), titulo: t('Atleta siguiente de la lista'), atajo: 'arrowdown', enCampos: 'input', repetir: true, activo: activoPesaje, ejecutar: () => mover(1) },
+    { id: 'pesaje:anterior', grupo: 'acciones', vista: t('Pesaje'), titulo: t('Atleta anterior de la lista'), atajo: 'arrowup', enCampos: 'input', repetir: true, activo: activoPesaje, ejecutar: () => mover(-1) },
+    { id: 'pesaje:guardar', grupo: 'acciones', vista: t('Pesaje'), titulo: t('Guardar el pesaje (con el cursor en el peso)'), atajo: 'enter', soloAyuda: true, activo: activoPesaje, ejecutar: () => {} },
+  ]);
+  st.pesajeUI = { elegir };
   let tocando = 0;
   const baja = st.escuchar(() => { clearTimeout(tocando); tocando = setTimeout(() => { pintarProgreso(); if (!document.activeElement?.closest?.('.pes-panel')) pintarLista(); }, 80); });
-  return { nodo, salir: () => { baja(); clearTimeout(tocando); }, alActivar: () => { pintarProgreso(); pintarLista(); } };
+  return { nodo, salir: () => { baja(); clearTimeout(tocando); quitarAtajos(); st.pesajeUI = null; }, alActivar: () => { pintarProgreso(); pintarLista(); } };
 }

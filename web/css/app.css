@@ -56,7 +56,7 @@
 @font-face { font-family: "Instrument Serif Fallback"; font-weight: 400; src: local("Times New Roman"), local("Liberation Serif"), local("Tinos"); size-adjust: 86.4%; ascent-override: 114.6%; descent-override: 35.9%; line-gap-override: 0%; }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--e-7) + var(--e-5)); background: var(--papel); }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--barra-alto, 102px) + var(--e-7)); background: var(--papel); }
 html.sin-scroll { overflow: hidden; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--papel); color: var(--tinta);
@@ -103,8 +103,8 @@ main:focus { outline: none; }
 .saltar:focus { top: var(--e-3); }
 
 .barra { position: sticky; top: 0; z-index: 20; background: var(--papel); border-bottom: 1px solid var(--linea); padding-top: env(safe-area-inset-top); }
-.barra-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); width: 100%; max-width: 70rem; margin-inline: auto; padding: var(--e-2) max(var(--e-4), env(safe-area-inset-right)) var(--e-2) max(var(--e-4), env(safe-area-inset-left)); min-height: 56px; }
-.marca { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font-weight: 700; font-size: 1.25rem; letter-spacing: -.02em; }
+.barra-fila { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); width: 100%; max-width: 70rem; margin-inline: auto; padding: var(--e-2) max(var(--e-4), env(safe-area-inset-right)) var(--e-2) max(var(--e-4), env(safe-area-inset-left)); height: 56px; }
+.marca { display: inline-flex; flex: none; white-space: nowrap; align-items: center; min-height: 44px; text-decoration: none; font-weight: 700; font-size: 1.25rem; letter-spacing: -.02em; }
 .marca-texto { background: linear-gradient(transparent 14%, var(--senal) 14%, var(--senal) 90%, transparent 90%); color: var(--senal-tinta); padding: 0 .2em; margin-left: -.2em; }
 .barra-acciones { display: flex; align-items: center; gap: var(--e-1); min-width: 0; }
 .barra-idioma .boton-texto { font-family: var(--f-datos); font-size: .8125rem; }
@@ -160,6 +160,55 @@ table.tabla { width: 100%; border-collapse: collapse; font-size: .9375rem; }
   /* El HUD (html.hud-transparente) lo ve el público: allí manda &quieto=1, no la preferencia del PC que lo emite. */
   html:not(.hud-transparente) *, html:not(.hud-transparente) *::before, html:not(.hud-transparente) *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* ============================================================
+   Adaptación móvil · tableta · PC
+   --barra-alto: lo que ocupa la barra fija de arriba (las pestañas pegajosas se pegan debajo, no detrás).
+   --nav-bajo: lo que ocupa la barra inferior de móvil (lo fijo de abajo se levanta encima).
+   ============================================================ */
+:root { --barra-alto: calc(102px + env(safe-area-inset-top)); --nav-bajo: 0px; --ancho-org: 90rem; }
+/* Sin el retardo de doble toque y sin el destello gris en iOS/Android */
+a, button, summary, label, select, input, textarea, [role="button"], [role="tab"] { touch-action: manipulation; }
+html { -webkit-tap-highlight-color: transparent; }
+input[type="file"] { min-height: 44px; max-width: 100%; }
+input[type="file"]::file-selector-button { min-height: 36px; margin-right: var(--e-3); padding: 0 var(--e-3); border: 1px solid var(--linea); border-radius: var(--r-pill); background: var(--superficie); color: var(--tinta); font: inherit; cursor: pointer; }
+
+/* PC: Organizar y el resto de vistas de trabajo aprovechan el ancho (la barra de arriba se alinea con ellas) */
+@media (min-width: 1100px) {
+  .marco:has(.vista[data-vista^="organizar"]) :is(.barra-fila, .nav-lista), .vista[data-vista^="organizar"] > .contenedor { max-width: var(--ancho-org); }
+  .vista[data-vista^="organizar"] > .contenedor { padding-inline: max(var(--e-6), env(safe-area-inset-left)) max(var(--e-6), env(safe-area-inset-right)); }
+  .marco:has(.vista[data-vista^="organizar"]) :is(.barra-fila, .nav-lista) { padding-inline: max(var(--e-6), env(safe-area-inset-left)) max(var(--e-6), env(safe-area-inset-right)); }
+}
+
+/* Móvil: las 4 secciones pasan a una barra inferior al alcance del pulgar */
+@media (max-width: 720px) {
+  :root { --barra-alto: calc(57px + env(safe-area-inset-top)); --nav-bajo: calc(60px + env(safe-area-inset-bottom)); }
+  :root:has(.marco.sin-marco) { --nav-bajo: 0px; }
+  .marco:not(.sin-marco) { padding-bottom: var(--nav-bajo); }
+  .nav { position: fixed; inset: auto 0 0 0; z-index: 30; background: var(--papel); border-top: 1px solid var(--linea); padding-bottom: env(safe-area-inset-bottom); }
+  .nav-lista { gap: 0; padding-inline: max(var(--e-2), env(safe-area-inset-left)) max(var(--e-2), env(safe-area-inset-right)); overflow: visible; }
+  .nav-enlace { flex: 1 1 0; flex-direction: column; justify-content: center; gap: 2px; min-height: 59px; padding: var(--e-1) 0; font-size: .75rem; line-height: 1.1; }
+  .nav-enlace > svg { display: block; }
+  .nav-enlace[aria-current="page"]::after { top: -1px; bottom: auto; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; z-index: 0; }
+  .barra-fila { padding-inline: max(var(--e-3), env(safe-area-inset-left)) max(var(--e-3), env(safe-area-inset-right)); }
+  .barra-acciones { gap: 0; }
+  /* Tabla ancha: se desliza dentro de su caja y la primera columna queda fija */
+  :where(.tabla-caja, .pp-scroll) :where(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--superficie); box-shadow: 1px 0 0 var(--linea); }
+  :where(.tabla-caja, .pp-scroll) th:first-child { background: var(--papel-2); }
+  .pp-scroll :where(td):first-child { background: var(--papel); }
+}
+
+/* Teléfonos de 360 px: la píldora de conexión queda en un punto de color (el texto sigue para lectores de pantalla) */
+@media (max-width: 400px) {
+  .barra .conexion { padding: 2px 10px; margin-right: var(--e-1); }
+  .barra .conexion-texto { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* Teclado: el contorno de foco no se recorta dentro de las barras que se deslizan */
+.pestana:focus-visible, .nav-enlace:focus-visible, .segmento:focus-visible { outline-offset: -3px; }
+
+/* Sin ratón (táctil): nada depende del hover y los controles que se atenuaban se ven completos */
+@media (hover: none) { .tv-controles { opacity: 1; } .ev-abrir { opacity: 1; } }
 
 /* ============================================================
    OPENMEETS — componentes compartidos (los mismos para lo mismo en toda la app)
@@ -223,6 +272,10 @@ textarea.entrada { resize: vertical; min-height: 96px; }
 .segmento:hover { color: var(--tinta); }
 .segmento.activo { background: var(--superficie); color: var(--tinta); box-shadow: var(--sombra-1); }
 .segmento:focus-visible { outline-offset: -2px; }
+
+/* Móvil: el segmentado nunca se sale de su caja; sus opciones se reparten y el texto largo baja de línea */
+.segmentado { min-width: 0; }
+@media (max-width: 520px) { .segmento { flex: 1 1 0; min-width: 0; padding-inline: var(--e-2); white-space: normal; text-align: center; line-height: 1.15; } }
 
 /* ---------- Tarjeta ---------- */
 .tarjeta { display: grid; gap: var(--e-2); align-content: start; padding: var(--e-5); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-2); color: inherit; text-decoration: none; text-align: left; font: inherit; width: 100%; min-width: 0; }
@@ -316,13 +369,14 @@ textarea.entrada { resize: vertical; min-height: 96px; }
 .hoja-asa { display: none; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--linea); }
 @media (max-width: 600px) {
   .modal-fondo { align-items: end; padding: 0; }
-  .hoja { width: 100%; border-radius: var(--r-3) var(--r-3) 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); transform: translateY(100%); }
+  .modal, .hoja { width: 100%; max-height: 92dvh; border-radius: var(--r-3) var(--r-3) 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); transform: translateY(100%); }
+  .modal-acciones > .boton { flex: 1 1 auto; }
   .hoja .hoja-asa { display: block; }
   .hoja .modal-cab { padding-top: var(--e-5); }
 }
 
 /* ---------- Toast ---------- */
-.toasts { position: fixed; z-index: 80; left: 50%; bottom: max(var(--e-4), env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: var(--e-2); width: min(calc(100% - var(--e-5)), 28rem); pointer-events: none; }
+.toasts { position: fixed; z-index: 80; left: 50%; bottom: calc(max(var(--e-4), env(safe-area-inset-bottom)) + var(--nav-bajo, 0px)); transform: translateX(-50%); display: grid; gap: var(--e-2); width: min(calc(100% - var(--e-5)), 28rem); pointer-events: none; }
 .toast { pointer-events: auto; display: flex; align-items: center; gap: var(--e-3); padding: var(--e-2) var(--e-2) var(--e-2) var(--e-4); min-height: 52px; background: var(--tinta); color: var(--papel); border-radius: var(--r-2); box-shadow: var(--sombra-2); animation: om-entra var(--t-medio) var(--mv-suave) both; }
 .toast.saliendo { opacity: 0; transform: translateY(8px); transition: opacity var(--t-rapido) var(--mv-sale), transform var(--t-rapido) var(--mv-sale); }
 .toast:has(.boton + .boton + .boton) { flex-wrap: wrap; }
@@ -578,7 +632,7 @@ i.ev-tarjeta.amarilla { background: var(--tarjeta-amarilla); }
 .pub-cab { padding-bottom: var(--e-3); }
 .pub-titulo { overflow-wrap: anywhere; }
 .pub-cab .fila { gap: var(--e-2); }
-.pub-pestanas, .pub-cab + .pestanas { position: sticky; top: 0; z-index: 5; background: var(--papel); }
+.pub-pestanas, .pub-cab + .pestanas { position: sticky; top: var(--barra-alto); z-index: 5; background: var(--papel); }
 
 /* ---------- Panel «En vivo» de una plataforma ---------- */
 .pub-tarima { display: grid; gap: var(--e-4); align-content: start; padding: var(--e-5); background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--r-3); min-width: 0; }
@@ -971,6 +1025,43 @@ i.ev-tarjeta.amarilla { background: var(--tarjeta-amarilla); }
 .pub-horario b { font-variant-numeric: tabular-nums; }
 .pub-horario small { color: var(--tinta-3); }
 .pub-horario .terminado { opacity: .55; }
+
+/* Tarima: sin intentos, sin franja de discos ni «Necesita» (pedido del usuario). La barra cargada, el reloj y las luces crecen. */
+.tp-carga .tp-barra { display: flex; flex-direction: column; align-items: flex-end; gap: calc(var(--u) * .6); width: 100%; }
+.tp-carga .tp-barra .barra-visual { width: auto; height: calc(var(--u) * 20); aspect-ratio: 476 / 260; }
+.tp .tv-reloj { font-size: calc(var(--u) * 13.5); }
+.evp-tv.tp .ev-luces { gap: calc(var(--u) * 3.6); }
+.evp-tv.tp .ev-luces.grandes .ev-luz { width: calc(var(--u) * 8.6); height: calc(var(--u) * 8.6); }
+@media (max-aspect-ratio: 1/1) { .tp-carga .tp-barra { align-items: flex-start; } }
+/* El reloj y las luces suben al hueco central (entre el nombre y la barra, que quedó libre) para caber sobre la franja */
+.tp-centro { margin-top: calc(var(--u) * -6); }
+.tp .tv-reloj { font-size: calc(var(--u) * 12.5); }
+.evp-tv.tp .ev-luces.grandes .ev-luz { width: calc(var(--u) * 8); height: calc(var(--u) * 8); }
+@media (max-aspect-ratio: 1/1) { .tp-centro { margin-top: 0; } }
+
+/* El centro (reloj y luces) se ajusta al alto que queda en cualquier pantalla: nunca lo tapa la franja inferior */
+.tp .tv-cuerpo { min-height: 0; }
+.tp-centro { flex: 1 1 0; min-height: 0; container-type: size; align-items: center; }
+.tp .tv-decision { height: 100%; justify-content: center; }
+.tp .tv-reloj { font-size: min(calc(var(--u) * 12.5), 34cqh); }
+.evp-tv.tp .ev-luces.grandes .ev-luz { width: min(calc(var(--u) * 8), 24cqh); height: min(calc(var(--u) * 8), 24cqh); }
+.evp-tv.tp .ev-luces { gap: min(calc(var(--u) * 3.6), 9cqh); }
+
+/* Tarjeta de puesto, en lenguaje llano: medalla + «1.º lugar de 6» + qué cambia */
+.tp-card.tp-puesto { gap: calc(var(--u) * .7); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.8); border-left-width: 0; box-shadow: 0 calc(var(--u) * .6) calc(var(--u) * 2.4) rgb(0 0 0 / .35), inset 0 1px 0 rgb(255 255 255 / .06); background: linear-gradient(160deg, color-mix(in srgb, var(--superficie) 92%, var(--senal) 8%), var(--superficie)); }
+.tp-pos { display: flex; align-items: center; gap: calc(var(--u) * 1.2); }
+.tp-medalla { flex: none; width: calc(var(--u) * 5.6); height: calc(var(--u) * 5.6); border-radius: 50%; display: grid; place-items: center; font: 700 calc(var(--u) * 2.8)/1 var(--f-ui); font-variant-numeric: tabular-nums; color: var(--tinta); background: var(--papel-2); box-shadow: inset 0 0 0 calc(var(--u) * .18) var(--linea); }
+.tp-puesto.p1 .tp-medalla { color: #2A1F00; background: radial-gradient(circle at 35% 30%, #FFF1B8, #E7B93A 55%, #B7861A); box-shadow: 0 0 calc(var(--u) * 2) rgb(231 185 58 / .45); }
+.tp-puesto.p2 .tp-medalla { color: #1A1F26; background: radial-gradient(circle at 35% 30%, #FFFFFF, #C9D1DB 55%, #8E99A6); }
+.tp-puesto.p3 .tp-medalla { color: #2A1406; background: radial-gradient(circle at 35% 30%, #F6CFA6, #C27C42 55%, #8A4E22); }
+.tp-pos-txt { display: grid; gap: calc(var(--u) * .2); }
+.tp-pos-txt b { font: 700 calc(var(--u) * 3.1)/1 var(--f-ui); letter-spacing: -.02em; }
+.tp-pos-txt span { font-size: calc(var(--u) * 1.35); color: var(--tinta-2); }
+.tp-frase { margin: 0; font: 600 calc(var(--u) * 1.7)/1.2 var(--f-ui); color: var(--tinta); }
+.tp-puesto.sube .tp-frase { color: var(--ok); }
+.tp-puesto.sube .tp-frase::before { content: "▲ "; }
+.tp .tv-reloj { font-size: min(calc(var(--u) * 13), 46cqh); }
+.evp-tv.tp .ev-luces.grandes .ev-luz { width: min(calc(var(--u) * 8.4), 28cqh); height: min(calc(var(--u) * 8.4), 28cqh); }
 
 /* ============================================================
    OPENMEETS — HUD de transmisión (OBS) en liquid glass
@@ -1578,3 +1669,12 @@ html.hud-croma-magenta, html.hud-croma-magenta body { background: #ff00ff; }
 
 .evj-mando .conexion { justify-self: end; }
 .evj-nombre-in:focus-visible, .evj-bt-nombre:focus-visible, .evj-mando .evj-bt:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+
+/* Notch y bordes redondeados (iOS) y teléfono apaisado: los mandos caben sin deslizar */
+.evp.evj.evj-mando { padding-top: max(12px, env(safe-area-inset-top)); padding-left: max(12px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .evp.evj.evj-mando { gap: 6px; }
+  .evj-mando .evj-bt { min-height: 64px; }
+  .evj-mando .evj-fila .evj-bt { min-height: 52px; }
+  .evj-acceso.espera .evj-codigo-num { font-size: clamp(40px, 14vh, 72px); }
+}

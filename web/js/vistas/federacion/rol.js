@@ -21,7 +21,7 @@ export const NOMBRE_ROL = { director: 'Director técnico', mesa: 'Mesa', pesaje:
 /** Pestañas del organizador que ve cada rol (el organizador y el director ven más). */
 export const TABS_DE_ROL = {
   mesa: ['mesa', 'central'], pesaje: ['pesaje', 'atletas'], lectura: ['central', 'resultados'], transmision: ['regie'], jueces: ['jueces', 'central'], cargadores: ['racks'],
-  director: ['datos', 'atletas', 'divisiones', 'inscripciones', 'flights', 'puestos', 'pesaje', 'racks', 'mesa', 'jueces', 'regie', 'central', 'resultados', 'herramientas'],
+  director: ['panel', 'datos', 'atletas', 'divisiones', 'inscripciones', 'flights', 'puestos', 'pesaje', 'racks', 'mesa', 'jueces', 'regie', 'central', 'resultados', 'herramientas'],
 };
 export const esRolDeEquipo = r => !!r?.rol && r.rol !== 'organizador' && !!r.meetId;
 

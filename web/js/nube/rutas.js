@@ -11,7 +11,7 @@ import { estadoApertura, contarCupos, cabe, claveDuplicado, csvInscripciones, ES
 import { MAX_INSCRITOS, limpiarConfig, validarInscripcion, MENSAJE_DUPLICADO, codigoInscripcion, itemNuevo, atletaDeInscripcion } from '../nucleo/inscribir.js';
 import { SUBCOLECCIONES, docDeMeet, docVivo, idPlat, hayVivo, armarMeet, sinIndefinidos, hashHex } from './modelo.js';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 export const MSG_NO = 'En la versión en la nube esto no está disponible; usa OpenMeets en tu red local.';
 const MAX_MEETS = 50;
 const SOLO_DUENO = 'Solo la cuenta que creó esta competencia puede hacer esto.';

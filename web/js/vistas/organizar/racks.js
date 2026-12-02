@@ -6,11 +6,12 @@
 
 import { el, reemplazar, contiene, rebote } from '../../util.js';
 import { t } from '../../i18n.js';
-import { boton, campo, segmentado, select, vacio } from '../../ui.js';
+import { boton, campo, segmentado, select, vacio, toast } from '../../ui.js';
 import { inactivo, ORDEN_LEV } from '../../nucleo/competencia.js';
 import { MODOS_COMBO, NOMBRE_COMBO, comboDe, ponerCombo } from '../../nucleo/comborack.js';
 import { imagenCombo } from '../comborack-img.js';
 import { ordenarAtletas } from './logica.js';
+import { registro } from '../../nucleo/comandos.js';
 
 const LEV = { S: 'Sentadilla', B: 'Banca' };
 const clave = a => `${a.plataforma || ''}|${a.sesion || ''}|${a.grupo || ''}`;
@@ -24,6 +25,7 @@ function contador({ etiqueta, valor, onCambio }) {
   const paso = d => poner(Math.min(99, Math.max(0, (entero(entrada.value) ?? 0) + d)));
   entrada.addEventListener('change', () => { const v = entrada.value.trim() === '' ? null : entero(entrada.value); if (v === null && entrada.value.trim() !== '') { entrada.value = ''; } onCambio(v); });
   entrada.addEventListener('focus', () => entrada.select());
+  entrada.addEventListener('keydown', ev => { const d = ev.key === '+' || ev.key === '=' ? 1 : ev.key === '-' ? -1 : 0; if (d && !ev.ctrlKey && !ev.metaKey && !ev.altKey) { ev.preventDefault(); paso(d); } }); // + y − también con el cursor en el número
   return el('div.rk-contador', { role: 'group', 'aria-label': etiqueta }, [
     boton({ icono: 'menos', variante: 'secundario', tam: 'grande', etiqueta: t('Bajar una muesca: {n}', { n: etiqueta }), onclick: () => paso(-1) }),
     entrada,
@@ -92,8 +94,19 @@ export function montar(st) {
     barra, lista,
   ]);
   pintarBarra(); pintarLista();
+  /** + / −: sube o baja la muesca del rack de la tarjeta donde está el cursor (pulsa dentro de la tarjeta de un atleta). */
+  const muesca = d => {
+    const botones = document.activeElement?.closest?.('.rk-atleta')?.querySelectorAll('.rk-altura .rk-contador button');
+    if (!botones || botones.length < 2) { toast(t('Toca la tarjeta de un atleta para subir o bajar su rack con + y −.'), { tipo: 'info' }); return; }
+    botones[d > 0 ? 1 : 0].click();
+  };
+  const activoRacks = () => st.tab === 'racks';
+  const quitarAtajos = registro.registrar([
+    { id: 'racks:mas', grupo: 'acciones', vista: t('Calentamiento'), titulo: t('Subir una muesca el rack del atleta'), atajo: ['+', '='], repetir: true, activo: activoRacks, ejecutar: () => muesca(1) },
+    { id: 'racks:menos', grupo: 'acciones', vista: t('Calentamiento'), titulo: t('Bajar una muesca el rack del atleta'), atajo: '-', repetir: true, activo: activoRacks, ejecutar: () => muesca(-1) },
+  ]);
   let n = 0;
   // Un cambio de fuera repinta la lista, salvo que el encargado esté tocando una tarjeta (no perder el foco).
   const baja = st.escuchar(() => { clearTimeout(n); n = setTimeout(() => { if (!document.activeElement?.closest?.('.rk-lista')) { pintarBarra(); pintarLista(); } }, 120); });
-  return { nodo, salir: () => { baja(); clearTimeout(n); }, alActivar: () => { pintarBarra(); pintarLista(); } };
+  return { nodo, salir: () => { baja(); clearTimeout(n); quitarAtajos(); }, alActivar: () => { pintarBarra(); pintarLista(); } };
 }
